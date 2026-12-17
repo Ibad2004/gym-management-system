@@ -5,13 +5,15 @@ export function cx(...parts: (string | false | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
 
-type ButtonVariant = "default" | "primary" | "ghost";
+type ButtonVariant = "default" | "primary" | "ghost" | "danger";
 
 const BUTTON: Record<ButtonVariant, string> = {
   default: "bg-white border-ink text-ink hover:bg-btn-hover",
   // Volt is reserved for the single main action of a screen.
   primary: "bg-volt border-volt text-ink hover:bg-volt-hover hover:border-volt-hover",
   ghost: "bg-white border-ghost text-ink hover:bg-btn-hover",
+  // Only for confirming a reversal.
+  danger: "bg-bad-fg border-bad-fg text-white hover:opacity-90",
 };
 
 /** Button look, also used for links that act as buttons. */

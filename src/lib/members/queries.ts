@@ -129,7 +129,10 @@ export async function getMemberProfile(memberId: number, today: string) {
         orderBy: [{ endDate: "desc" }, { id: "desc" }],
         include: {
           plan: true,
-          payments: { orderBy: { paidAt: "desc" }, include: { recorder: { select: { name: true } } } },
+          payments: {
+            orderBy: { paidAt: "desc" },
+            include: { recorder: { select: { name: true } }, reversedBy: { select: { id: true } } },
+          },
         },
       },
     },
@@ -142,7 +145,9 @@ export async function getMemberProfile(memberId: number, today: string) {
     status: memberStatus(member.isActive, latest?.endDate ?? null, today),
     paid: latest ? latest.payments.reduce((s, p) => s + p.amountPkr, 0) : 0,
     dues: latest ? duesOf(latest.priceAtPurchase, latest.payments) : 0,
-    payments: member.memberships.flatMap((ms) => ms.payments).sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime()),
+    payments: member.memberships
+      .flatMap((ms) => ms.payments)
+      .sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime() || b.id - a.id),
   };
 }
 

@@ -1,11 +1,16 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/guard";
 import { getMemberProfile, listActiveTrainers } from "@/lib/members/queries";
 import { STATUS_TONE, daysLeftInclusive } from "@/lib/members/status";
 import { daysBetween, formatDay, fromDbDate, todayInKarachi } from "@/lib/dates";
 import { formatPkr } from "@/lib/money";
-import { Avatar, Card, PageBody, PageHeader, StatusBadge, cx, formatDateTime, table } from "@/components/ui";
+import { Avatar, Card, PageBody, PageHeader, StatusBadge, buttonClass, cx, formatDateTime, table } from "@/components/ui";
 import { ProfileActions, TrainerPicker } from "@/components/member-actions";
+import { PrintButton, ReceiptView } from "@/components/receipt";
+import { ReverseForm } from "@/components/payment-forms";
+import { getReceipt } from "@/lib/payments";
+import { canAccess } from "@/lib/auth/permissions";
 import { SavedToast } from "@/components/toast";
 
 export const metadata = { title: "Member · Gym" };
@@ -26,9 +31,10 @@ export default async function MemberProfilePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; receipt?: string; reverse?: string }>;
 }) {
-  await requireUser("members");
+  const { user } = await requireUser("members");
+  const isAdmin = canAccess(user.role, "reversals");
   const sp = await searchParams;
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
@@ -36,6 +42,12 @@ export default async function MemberProfilePage({
   const [profile, trainers] = await Promise.all([getMemberProfile(id, today), listActiveTrainers()]);
   if (!profile) notFound();
   const { member, latest, status, paid, dues, payments } = profile;
+  const own = (raw?: string) => payments.find((p) => String(p.id) === raw);
+  const receipt = own(sp.receipt) ? await getReceipt(Number(sp.receipt)) : null;
+  // Only an Admin sees the reverse card; the server action checks the role again.
+  const toReverse = isAdmin ? own(sp.reverse) : undefined;
+  const canReverse = (p: (typeof payments)[number]) => isAdmin && p.reversesId === null && !p.reversedBy;
+  const profileHref = `/members/${member.id}`;
 
   let progress = 0;
   let timeLine = "";
@@ -65,6 +77,31 @@ export default async function MemberProfilePage({
           hasEmail={Boolean(member.user.email)}
           dues={latest ? dues : 0}
         />
+
+        {receipt && (
+          <Card className="mb-5">
+            <ReceiptView
+              r={receipt}
+              variant="card"
+              actions={
+                <>
+                  <PrintButton />
+                  <Link href={profileHref} className={buttonClass("ghost") + " w-full md:w-auto"}>
+                    Close
+                  </Link>
+                </>
+              }
+            />
+          </Card>
+        )}
+        {toReverse && canReverse(toReverse) && (
+          <ReverseForm
+            paymentId={toReverse.id}
+            receiptNo={toReverse.receiptNo}
+            amount={toReverse.amountPkr}
+            closeHref={profileHref}
+          />
+        )}
 
         <div className="grid items-start gap-5 xl:grid-cols-[1fr_1.5fr]">
           <div className="space-y-5">
@@ -144,16 +181,17 @@ export default async function MemberProfilePage({
                 <div className="overflow-x-auto">
                   <table className={cx(table.table, "min-w-[520px] table-fixed")}>
                     <colgroup>
-                      <col className="w-[22%]" />
-                      <col className="w-[24%]" />
                       <col className="w-[20%]" />
                       <col className="w-[20%]" />
+                      <col className="w-[18%]" />
+                      <col className="w-[16%]" />
+                      <col className="w-[12%]" />
                       <col className="w-[14%]" />
                     </colgroup>
                     <thead>
                       <tr>
-                        {["Receipt", "Date", "Amount", "Method", "By"].map((h) => (
-                          <th key={h} className={table.th}>
+                        {["Receipt", "Date", "Amount", "Method", "By", ""].map((h, i) => (
+                          <th key={i} className={table.th}>
                             {h}
                           </th>
                         ))}
@@ -164,9 +202,24 @@ export default async function MemberProfilePage({
                         <tr key={p.id} className={table.tr}>
                           <td className={cx(table.td, "num")}>{p.receiptNo}</td>
                           <td className={table.td}>{formatDateTime(p.paidAt)}</td>
-                          <td className={cx(table.td, "num")}>{formatPkr(p.amountPkr)}</td>
+                          <td className={cx(table.td, "num", p.amountPkr < 0 && "text-bad-fg")}>{formatPkr(p.amountPkr)}</td>
                           <td className={table.td}>{METHOD[p.method]}</td>
                           <td className={cx(table.td, "truncate")}>{p.recorder.name.split(" ")[0]}</td>
+                          <td className={table.td}>
+                            <span className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                              <Link href={`${profileHref}?receipt=${p.id}`} className="underline underline-offset-4 hover:text-muted">
+                                Receipt
+                              </Link>
+                              {canReverse(p) && (
+                                <Link
+                                  href={`${profileHref}?reverse=${p.id}`}
+                                  className="text-bad-fg underline underline-offset-4 hover:opacity-80"
+                                >
+                                  Reverse
+                                </Link>
+                              )}
+                            </span>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

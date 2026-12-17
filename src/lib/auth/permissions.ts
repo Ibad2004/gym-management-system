@@ -1,6 +1,6 @@
 import type { Role } from "@/generated/prisma/enums";
 
-export type Area = "dashboard" | "staff" | "roleChanges" | "account" | "plans" | "members";
+export type Area = "dashboard" | "staff" | "roleChanges" | "account" | "plans" | "members" | "reversals";
 
 const ACCESS: Record<Area, readonly Role[]> = {
   dashboard: ["Admin", "Receptionist", "Trainer", "Member"],
@@ -9,6 +9,8 @@ const ACCESS: Record<Area, readonly Role[]> = {
   account: ["Admin", "Receptionist", "Trainer", "Member"],
   plans: ["Admin"],
   members: ["Admin", "Receptionist"],
+  // Correcting a payment with a reversing entry.
+  reversals: ["Admin"],
 };
 
 export function canAccess(role: Role, area: Area): boolean {

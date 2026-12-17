@@ -51,7 +51,8 @@ describe("derived status and dues", () => {
     const ms = await prisma.membership.findFirstOrThrow();
     const pay = await prisma.payment.findFirstOrThrow();
     await prisma.payment.create({
-      data: { membershipId: ms.id, recordedBy: staff.id, reversesId: pay.id, amountPkr: -2500, method: "CASH" },
+      // A reversal must give a reason (database rule since the reversal screen).
+      data: { membershipId: ms.id, recordedBy: staff.id, reversesId: pay.id, amountPkr: -2500, method: "CASH", reason: "Wrong amount" },
     });
 
     const profile = (await getMemberProfile(r.memberId, "2026-12-20"))!;

@@ -47,3 +47,24 @@ h3,
   outline: 2px solid var(--color-ink);
   outline-offset: 1px;
 }
+
+/* Print receipt: only the receipt is printed. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 24px;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
