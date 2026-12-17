@@ -36,18 +36,22 @@ function useOnSuccess(state: PlanFormState, onSuccess: Notify) {
 function AddPlanForm({ onDone, onCancel }: { onDone: Notify; onCancel: () => void }) {
   const [state, action] = useActionState(createPlanAction, undefined);
   useOnSuccess(state, onDone);
+  // Controlled, so a refused save keeps what was typed.
+  const [name, setName] = useState("");
+  const [days, setDays] = useState("");
+  const [price, setPrice] = useState("");
   return (
     <Card className="mb-4">
       <form action={action}>
         <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr]">
           <Field label="Name">
-            <Input name="name" required maxLength={60} placeholder="Monthly" autoFocus />
+            <Input name="name" required maxLength={60} placeholder="Monthly" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label="Days">
-            <Input name="days" required inputMode="numeric" placeholder="30" />
+            <Input name="days" required inputMode="numeric" placeholder="30" value={days} onChange={(e) => setDays(e.target.value)} />
           </Field>
           <Field label="Price (PKR)">
-            <Input name="price" required inputMode="numeric" placeholder="3,000" />
+            <Input name="price" required inputMode="numeric" placeholder="3,000" value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
         </div>
         {state?.error && <Alert tone="bad">{state.error}</Alert>}
@@ -65,11 +69,12 @@ function AddPlanForm({ onDone, onCancel }: { onDone: Notify; onCancel: () => voi
 function EditPriceForm({ plan, onDone, onCancel }: { plan: PlanCard; onDone: Notify; onCancel: () => void }) {
   const [state, action] = useActionState(updatePlanPriceAction, undefined);
   useOnSuccess(state, onDone);
+  const [price, setPrice] = useState(String(plan.pricePkr));
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="planId" value={plan.id} />
       <Field label="New price (PKR)">
-        <Input name="price" required inputMode="numeric" defaultValue={plan.pricePkr} autoFocus />
+        <Input name="price" required inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} autoFocus />
       </Field>
       {state?.error && <Alert tone="bad">{state.error}</Alert>}
       <div className="flex gap-2">
