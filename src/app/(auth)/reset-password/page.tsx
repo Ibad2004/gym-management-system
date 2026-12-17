@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ResetPasswordForm } from "@/components/auth-forms";
+import { AuthTitle } from "@/components/auth-title";
 
 export const metadata = { title: "Choose a new password · Gym" };
 
@@ -8,20 +9,24 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { token } = await searchParams;
   return (
     <>
-      <h1 className="text-2xl font-semibold">Choose a new password</h1>
       {token ? (
         <>
-          <p className="mt-1 mb-6 text-muted">This link works once.</p>
+          <AuthTitle title="Choose a new password" sub="This link works once." />
           <ResetPasswordForm token={token} />
         </>
       ) : (
-        <p className="mt-3 text-muted">
-          This link is not complete.{" "}
-          <Link href="/forgot-password" className="text-ink underline underline-offset-4">
-            Ask for a new one
-          </Link>
-          .
-        </p>
+        <AuthTitle
+          title="Choose a new password"
+          sub={
+            <>
+              This link is not complete.{" "}
+              <Link href="/forgot-password" className="text-ink underline underline-offset-4">
+                Ask for a new one
+              </Link>
+              .
+            </>
+          }
+        />
       )}
     </>
   );

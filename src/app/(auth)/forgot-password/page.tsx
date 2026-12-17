@@ -1,4 +1,5 @@
 import { ForgotPasswordForm } from "@/components/auth-forms";
+import { AuthTitle } from "@/components/auth-title";
 
 export const metadata = { title: "Forgot password · Gym" };
 
@@ -6,10 +7,10 @@ export const metadata = { title: "Forgot password · Gym" };
 export default function ForgotPasswordPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Forgot password</h1>
-      <p className="mt-1 mb-6 text-muted">
-        We will email you a reset link. Accounts without an email: ask the front desk or an Admin.
-      </p>
+      <AuthTitle
+        title="Forgot password"
+        sub="We will email you a reset link. No email on your account? Ask the front desk or an Admin."
+      />
       <ForgotPasswordForm />
     </>
   );

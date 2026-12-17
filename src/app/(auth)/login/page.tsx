@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth/guard";
 import { LoginForm } from "@/components/auth-forms";
+import { AuthTitle } from "@/components/auth-title";
 
 export const metadata = { title: "Log in · Gym" };
 
@@ -11,8 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Log in</h1>
-      <p className="mt-1 mb-6 text-muted">Use your email or phone number.</p>
+      <AuthTitle title="Log in" sub="Use your email or phone number." />
       <LoginForm notice={reset ? "Your password has been changed. Log in with the new one." : undefined} />
     </>
   );

@@ -13,10 +13,10 @@ import {
 } from "@/app/actions/auth";
 import { Alert, Button, Field, Input } from "./ui";
 
-function Submit({ children }: { children: React.ReactNode }) {
+function Submit({ children, full = true }: { children: React.ReactNode; full?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button variant="primary" type="submit" className="w-full" disabled={pending}>
+    <Button variant="primary" type="submit" className={full ? "w-full" : undefined} disabled={pending}>
       {pending ? "Please wait…" : children}
     </Button>
   );
@@ -28,26 +28,34 @@ function Feedback({ state }: { state: FormState }) {
   return null;
 }
 
+function SmallLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <p className="mt-4 text-[13.5px] text-muted">
+      <Link href={href} className="underline underline-offset-4 hover:text-ink">
+        {children}
+      </Link>
+    </p>
+  );
+}
+
 const PASSWORD_HINT = "At least 8 characters.";
 
 export function LoginForm({ notice }: { notice?: string }) {
   const [state, action] = useActionState(loginAction, undefined);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action}>
+      <div className="space-y-4">
+        <Field label="Email or phone">
+          <Input name="identifier" autoComplete="username" required autoFocus />
+        </Field>
+        <Field label="Password">
+          <Input name="password" type="password" autoComplete="current-password" required />
+        </Field>
+        <Submit>Log in</Submit>
+      </div>
       {notice && !state && <Alert tone="ok">{notice}</Alert>}
       <Feedback state={state} />
-      <Field label="Email or phone number">
-        <Input name="identifier" autoComplete="username" required autoFocus placeholder="name@example.com or 0300 1234567" />
-      </Field>
-      <Field label="Password">
-        <Input name="password" type="password" autoComplete="current-password" required />
-      </Field>
-      <Submit>Log in</Submit>
-      <p className="text-center text-sm">
-        <Link href="/forgot-password" className="underline underline-offset-4">
-          Forgot password?
-        </Link>
-      </p>
+      <SmallLink href="/forgot-password">Forgot your password?</SmallLink>
     </form>
   );
 }
@@ -68,10 +76,12 @@ function NewPasswordFields() {
 export function SetPasswordForm() {
   const [state, action] = useActionState(setPasswordAction, undefined);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action}>
+      <div className="space-y-4">
+        <NewPasswordFields />
+        <Submit>Save password and continue</Submit>
+      </div>
       <Feedback state={state} />
-      <NewPasswordFields />
-      <Submit>Save password and continue</Submit>
     </form>
   );
 }
@@ -79,13 +89,15 @@ export function SetPasswordForm() {
 export function ChangePasswordForm() {
   const [state, action] = useActionState(changePasswordAction, undefined);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action}>
+      <div className="space-y-4">
+        <Field label="Current password">
+          <Input name="current" type="password" autoComplete="current-password" required />
+        </Field>
+        <NewPasswordFields />
+        <Submit full={false}>Change password</Submit>
+      </div>
       <Feedback state={state} />
-      <Field label="Current password">
-        <Input name="current" type="password" autoComplete="current-password" required />
-      </Field>
-      <NewPasswordFields />
-      <Submit>Change password</Submit>
     </form>
   );
 }
@@ -93,17 +105,15 @@ export function ChangePasswordForm() {
 export function ForgotPasswordForm() {
   const [state, action] = useActionState(forgotPasswordAction, undefined);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action}>
+      <div className="space-y-4">
+        <Field label="Email">
+          <Input name="email" type="email" autoComplete="email" required autoFocus />
+        </Field>
+        <Submit>Send reset link</Submit>
+      </div>
       <Feedback state={state} />
-      <Field label="Email">
-        <Input name="email" type="email" autoComplete="email" required autoFocus />
-      </Field>
-      <Submit>Send reset link</Submit>
-      <p className="text-center text-sm">
-        <Link href="/login" className="underline underline-offset-4">
-          Back to log in
-        </Link>
-      </p>
+      <SmallLink href="/login">Back to log in</SmallLink>
     </form>
   );
 }
@@ -111,11 +121,13 @@ export function ForgotPasswordForm() {
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, action] = useActionState(resetPasswordAction, undefined);
   return (
-    <form action={action} className="space-y-4">
-      <Feedback state={state} />
+    <form action={action}>
       <input type="hidden" name="token" value={token} />
-      <NewPasswordFields />
-      <Submit>Save new password</Submit>
+      <div className="space-y-4">
+        <NewPasswordFields />
+        <Submit>Save new password</Submit>
+      </div>
+      <Feedback state={state} />
     </form>
   );
 }
