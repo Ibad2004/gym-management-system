@@ -127,7 +127,7 @@ function RoleChange({ userId, role }: { userId: number; role: string }) {
     <form action={action} className="flex flex-col items-end gap-1">
       <input type="hidden" name="userId" value={userId} />
       <div className="flex items-center gap-2">
-        <Select name="role" defaultValue={role} aria-label="New role" className="h-9 w-36 text-sm">
+        <Select name="role" defaultValue={role} aria-label="New role" compact className="w-36">
           {ROLES.map((r) => (
             <option key={r} value={r}>
               {r}

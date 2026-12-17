@@ -28,7 +28,7 @@ const FEATURES = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen lg:grid-cols-[45fr_55fr]">
       <aside className="hidden flex-col justify-between bg-ink px-16 py-14 lg:flex">
         <Logo light />
         <div>
@@ -56,11 +56,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </p>
       </aside>
       <main className="flex items-center justify-center bg-page px-5 py-10 lg:p-6">
-        <div className="w-full max-w-[460px]">
+        <div className="w-full max-w-[560px]">
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <div className="rounded-2xl border border-line bg-white p-9">{children}</div>
+          <div className="rounded-2xl border border-line bg-white p-7 lg:p-11">{children}</div>
         </div>
       </main>
     </div>

@@ -18,13 +18,13 @@ export function Button({
   size = "md",
   className,
   ...props
-}: ComponentProps<"button"> & { variant?: ButtonVariant; size?: "md" | "sm" }) {
+}: ComponentProps<"button"> & { variant?: ButtonVariant; size?: "sm" | "md" | "lg" }) {
   return (
     <button
       {...props}
       className={cx(
         "inline-flex items-center justify-center rounded-[10px] border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        size === "sm" ? "h-9 px-3.5 text-sm" : "h-11 px-5 text-[15px]",
+        { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-5 text-base" }[size],
         BUTTON[variant],
         className,
       )}
@@ -32,10 +32,22 @@ export function Button({
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  size = "md",
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  size?: "md" | "lg";
+  children: ReactNode;
+}) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-muted">{label}</span>
+      <span className={cx("mb-1.5 block font-medium text-muted", size === "lg" ? "text-sm" : "text-[13px]")}>
+        {label}
+      </span>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-muted">{hint}</span>}
     </label>
@@ -43,14 +55,15 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 const CONTROL =
-  "h-11 w-full rounded-[10px] border border-field bg-white px-3.5 text-[15px] text-ink placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink";
+  "w-full rounded-[10px] border border-field bg-white px-3.5 text-ink placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink";
+const CONTROL_SIZE = { md: "h-11 text-[15px]", lg: "h-[52px] text-base" };
 
-export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input {...props} className={cx(CONTROL, className)} />;
+export function Input({ className, inputSize = "md", ...props }: ComponentProps<"input"> & { inputSize?: "md" | "lg" }) {
+  return <input {...props} className={cx(CONTROL, CONTROL_SIZE[inputSize], className)} />;
 }
 
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select {...props} className={cx(CONTROL, "pr-8", className)} />;
+export function Select({ className, compact = false, ...props }: ComponentProps<"select"> & { compact?: boolean }) {
+  return <select {...props} className={cx(CONTROL, "pr-8", compact ? "h-9 text-sm" : "h-11 text-[15px]", className)} />;
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
@@ -102,7 +115,7 @@ export function formatToday(d = new Date()): string {
 /** Top bar of a signed-in page: title and sub line on the left, today's date on the right. */
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <header className="flex min-h-[84px] items-center justify-between gap-4 px-5 py-4 md:px-9">
+    <header className="mx-auto flex min-h-[84px] w-full max-w-[1600px] items-center justify-between gap-4 px-5 py-4 md:px-9">
       <div>
         <h1 className="text-[30px] leading-tight font-semibold">{title}</h1>
         {subtitle && <p className="mt-[3px] text-sm text-muted">{subtitle}</p>}
@@ -115,7 +128,7 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
 }
 
 export function PageBody({ className, ...props }: ComponentProps<"div">) {
-  return <div {...props} className={cx("px-5 pt-1 pb-9 md:px-9", className)} />;
+  return <div {...props} className={cx("mx-auto w-full max-w-[1600px] px-5 pt-1 pb-9 md:px-9", className)} />;
 }
 
 export function Logo({ light = false, size = 26 }: { light?: boolean; size?: 22 | 26 }) {
@@ -160,7 +173,7 @@ export function PersonCell({ name, detail, suffix }: { name: string; detail?: st
   return (
     <div className="flex items-center gap-3">
       <Avatar name={name} />
-      <div className="min-w-0 max-w-[200px]">
+      <div className="min-w-0 max-w-[180px]">
         <p className="truncate font-medium" title={name}>
           {name}
           {suffix}

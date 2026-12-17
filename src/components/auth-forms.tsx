@@ -13,10 +13,18 @@ import {
 } from "@/app/actions/auth";
 import { Alert, Button, Field, Input } from "./ui";
 
-function Submit({ children, full = true }: { children: React.ReactNode; full?: boolean }) {
+// Sign-in pages use larger controls (52px); the account page keeps the standard 44px.
+
+function Submit({ children, large = true }: { children: React.ReactNode; large?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button variant="primary" type="submit" className={full ? "mt-2 w-full" : "mt-2"} disabled={pending}>
+    <Button
+      variant="primary"
+      type="submit"
+      size={large ? "lg" : "md"}
+      className={large ? "mt-2 w-full" : "mt-2"}
+      disabled={pending}
+    >
       {pending ? "Please wait…" : children}
     </Button>
   );
@@ -30,7 +38,7 @@ function Feedback({ state }: { state: FormState }) {
 
 function SmallLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <p className="mt-4 text-[13.5px] text-muted">
+    <p className="mt-4 text-sm text-muted">
       <Link href={href} className="underline underline-offset-4 hover:text-ink">
         {children}
       </Link>
@@ -44,12 +52,12 @@ export function LoginForm({ notice }: { notice?: string }) {
   const [state, action] = useActionState(loginAction, undefined);
   return (
     <form action={action}>
-      <div className="space-y-4">
-        <Field label="Email or phone">
-          <Input name="identifier" autoComplete="username" required autoFocus />
+      <div className="space-y-5">
+        <Field label="Email or phone" size="lg">
+          <Input name="identifier" autoComplete="username" required autoFocus inputSize="lg" />
         </Field>
-        <Field label="Password">
-          <Input name="password" type="password" autoComplete="current-password" required />
+        <Field label="Password" size="lg">
+          <Input name="password" type="password" autoComplete="current-password" required inputSize="lg" />
         </Field>
         <Submit>Log in</Submit>
       </div>
@@ -60,14 +68,24 @@ export function LoginForm({ notice }: { notice?: string }) {
   );
 }
 
-function NewPasswordFields() {
+function NewPasswordFields({ large = true }: { large?: boolean }) {
+  const size = large ? "lg" : "md";
+  const inputSize = large ? "lg" : "md";
   return (
     <>
-      <Field label="New password" hint={PASSWORD_HINT}>
-        <Input name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+      <Field label="New password" hint={PASSWORD_HINT} size={size}>
+        <Input
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          maxLength={72}
+          inputSize={inputSize}
+        />
       </Field>
-      <Field label="Type it again">
-        <Input name="confirm" type="password" autoComplete="new-password" required />
+      <Field label="Type it again" size={size}>
+        <Input name="confirm" type="password" autoComplete="new-password" required inputSize={inputSize} />
       </Field>
     </>
   );
@@ -77,7 +95,7 @@ export function SetPasswordForm() {
   const [state, action] = useActionState(setPasswordAction, undefined);
   return (
     <form action={action}>
-      <div className="space-y-4">
+      <div className="space-y-5">
         <NewPasswordFields />
         <Submit>Save password and continue</Submit>
       </div>
@@ -94,8 +112,8 @@ export function ChangePasswordForm() {
         <Field label="Current password">
           <Input name="current" type="password" autoComplete="current-password" required />
         </Field>
-        <NewPasswordFields />
-        <Submit full={false}>Change password</Submit>
+        <NewPasswordFields large={false} />
+        <Submit large={false}>Change password</Submit>
       </div>
       <Feedback state={state} />
     </form>
@@ -106,9 +124,9 @@ export function ForgotPasswordForm() {
   const [state, action] = useActionState(forgotPasswordAction, undefined);
   return (
     <form action={action}>
-      <div className="space-y-4">
-        <Field label="Email">
-          <Input name="email" type="email" autoComplete="email" required autoFocus />
+      <div className="space-y-5">
+        <Field label="Email" size="lg">
+          <Input name="email" type="email" autoComplete="email" required autoFocus inputSize="lg" />
         </Field>
         <Submit>Send reset link</Submit>
       </div>
@@ -123,7 +141,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="token" value={token} />
-      <div className="space-y-4">
+      <div className="space-y-5">
         <NewPasswordFields />
         <Submit>Save new password</Submit>
       </div>
