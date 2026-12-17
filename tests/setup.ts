@@ -32,7 +32,7 @@ const { testOutbox } = await import("@/lib/mail");
 
 beforeEach(async () => {
   await prisma.$executeRawUnsafe(
-    "TRUNCATE users, sessions, password_tokens, role_changes RESTART IDENTITY CASCADE",
+    "TRUNCATE users, sessions, password_tokens, role_changes, plans, members, memberships, payments RESTART IDENTITY CASCADE",
   );
   testOutbox.length = 0;
   cookieJar.clear();
