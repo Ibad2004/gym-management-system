@@ -31,7 +31,7 @@ describe("members list", () => {
   it("FR-MEM-6, FR-PAY-4: filter pills count Active, Expired, Inactive and With dues", async () => {
     await seedMembers();
     const list = await listMembers({}, TODAY);
-    expect(list.counts).toEqual({ all: 4, active: 2, expired: 1, inactive: 1, dues: 1 });
+    expect(list.counts).toEqual({ all: 4, active: 2, expired: 1, inactive: 1, dues: 1, ending: 0 });
     expect((await listMembers({ filter: "active" }, TODAY)).rows.map((r) => r.name).sort()).toEqual(["Ayesha Noor", "Hamza Malik"]);
     expect((await listMembers({ filter: "expired" }, TODAY)).rows.map((r) => r.name)).toEqual(["Bilal Ahmed"]);
     expect((await listMembers({ filter: "inactive" }, TODAY)).rows.map((r) => r.name)).toEqual(["Zainab Ali"]);
@@ -67,7 +67,7 @@ describe("members list", () => {
     const list = await listMembers({ q: "a", filter: "inactive" }, TODAY);
     expect(list.rows.map((r) => r.name)).toEqual(["Zainab Ali"]);
     const one = await listMembers({ q: "bilal" }, TODAY);
-    expect(one.counts).toEqual({ all: 1, active: 0, expired: 1, inactive: 0, dues: 0 });
+    expect(one.counts).toEqual({ all: 1, active: 0, expired: 1, inactive: 0, dues: 0, ending: 0 });
   });
 
   it("FR-MEM-3: pages hold 25 rows", async () => {

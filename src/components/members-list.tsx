@@ -1,11 +1,19 @@
 import Link from "next/link";
-import { listMembers, parseFilter, type MemberFilter, type MemberRow } from "@/lib/members/queries";
+import {
+  ENDING_DAYS,
+  listMembers,
+  parseEndingDays,
+  parseFilter,
+  type EndingDays,
+  type MemberFilter,
+  type MemberRow,
+} from "@/lib/members/queries";
 import { STATUS_TONE } from "@/lib/members/status";
 import { daysBetween, formatDay, fromDbDate, todayInKarachi } from "@/lib/dates";
 import { formatPkr } from "@/lib/money";
 import { Avatar, Card, PageBody, PageHeader, StatusBadge, cx, pillClass, table } from "@/components/ui";
 
-export type MembersListParams = { q?: string; filter?: string; page?: string };
+export type MembersListParams = { q?: string; filter?: string; page?: string; days?: string };
 
 /**
  * The Members list. "renew" is the same list opened from Renew and pay:
@@ -17,12 +25,16 @@ const PILLS: { key: MemberFilter; label: string }[] = [
   { key: "expired", label: "Expired" },
   { key: "inactive", label: "Inactive" },
   { key: "dues", label: "With dues" },
+  { key: "ending", label: "Ending soon" },
 ];
 
-function hrefFor(base: string, params: { q?: string; filter?: MemberFilter; page?: number }) {
+type ListLink = { q?: string; filter?: MemberFilter; page?: number; days?: EndingDays };
+
+function hrefFor(base: string, params: ListLink) {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
   if (params.filter && params.filter !== "all") sp.set("filter", params.filter);
+  if (params.filter === "ending" && params.days && params.days !== 14) sp.set("days", String(params.days));
   if (params.page && params.page > 1) sp.set("page", String(params.page));
   const s = sp.toString();
   return s ? `${base}?${s}` : base;
@@ -46,12 +58,13 @@ function EndsCell({ row, today }: { row: MemberRow; today: string }) {
 export async function MembersList({ mode, params }: { mode: "members" | "renew"; params: MembersListParams }) {
   const sp = params;
   const base = mode === "renew" ? "/renew" : "/members";
-  const href = (p: { q?: string; filter?: MemberFilter; page?: number }) => hrefFor(base, p);
+  const days = parseEndingDays(sp.days);
+  const href = (p: ListLink) => hrefFor(base, { days, ...p });
   const rowHref = (id: number) => (mode === "renew" ? `/members/${id}/renew` : `/members/${id}`);
   const q = (sp.q ?? "").trim();
   const filter = parseFilter(sp.filter);
   const today = todayInKarachi();
-  const list = await listMembers({ q, filter, page: Number(sp.page) || 1 }, today);
+  const list = await listMembers({ q, filter, page: Number(sp.page) || 1, days }, today);
 
   return (
     <>
@@ -65,6 +78,7 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
           <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4">
             <form action={base} method="get" role="search" className="w-full sm:w-[340px]">
               {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
+              {filter === "ending" && days !== 14 && <input type="hidden" name="days" value={days} />}
               <input
                 name="q"
                 defaultValue={q}
@@ -95,6 +109,22 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
               </Link>
             )}
           </div>
+
+          {filter === "ending" && (
+            <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-5 py-3">
+              <span className="mr-1 text-sm text-muted">Memberships ending within</span>
+              {ENDING_DAYS.map((d) => (
+                <Link
+                  key={d}
+                  href={href({ q, filter, days: d })}
+                  aria-current={days === d ? "page" : undefined}
+                  className={pillClass(days === d, "36")}
+                >
+                  {d} days
+                </Link>
+              ))}
+            </div>
+          )}
 
           {list.rows.length === 0 ? (
             <p className="px-5 py-12 text-center text-muted">No member matches that search.</p>

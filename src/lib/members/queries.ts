@@ -3,11 +3,20 @@ import { Prisma } from "@/generated/prisma/client";
 import { duesOf, memberStatus, type MemberStatus } from "./status";
 
 export const PAGE_SIZE = 25;
-export const FILTERS = ["all", "active", "expired", "inactive", "dues"] as const;
+export const FILTERS = ["all", "active", "expired", "inactive", "dues", "ending"] as const;
 export type MemberFilter = (typeof FILTERS)[number];
 
 export function parseFilter(value: unknown): MemberFilter {
   return FILTERS.includes(value as MemberFilter) ? (value as MemberFilter) : "all";
+}
+
+/** "Ending soon" looks 7, 14 or 30 days ahead; 14 unless another is chosen. */
+export const ENDING_DAYS = [7, 14, 30] as const;
+export type EndingDays = (typeof ENDING_DAYS)[number];
+
+export function parseEndingDays(value: unknown): EndingDays {
+  const n = Number(value);
+  return ENDING_DAYS.includes(n as EndingDays) ? (n as EndingDays) : 14;
 }
 
 export type MemberRow = {
@@ -44,13 +53,27 @@ function searchCondition(q: string): Prisma.Sql {
   return Prisma.sql`(${Prisma.join(parts, " OR ")})`;
 }
 
-const FILTER_SQL: Record<MemberFilter, Prisma.Sql> = {
-  all: Prisma.sql`TRUE`,
-  active: Prisma.sql`status = 'Active'`,
-  expired: Prisma.sql`status = 'Expired'`,
-  inactive: Prisma.sql`status = 'Inactive'`,
-  dues: Prisma.sql`dues > 0`,
-};
+/** Active members whose membership ends today or within the next `days` days. */
+function endingSql(today: string, days: EndingDays): Prisma.Sql {
+  return Prisma.sql`(status = 'Active' AND end_date <= ${today}::date + ${days}::int)`;
+}
+
+function filterSql(filter: MemberFilter, today: string, days: EndingDays): Prisma.Sql {
+  switch (filter) {
+    case "all":
+      return Prisma.sql`TRUE`;
+    case "active":
+      return Prisma.sql`status = 'Active'`;
+    case "expired":
+      return Prisma.sql`status = 'Expired'`;
+    case "inactive":
+      return Prisma.sql`status = 'Inactive'`;
+    case "dues":
+      return Prisma.sql`dues > 0`;
+    case "ending":
+      return endingSql(today, days);
+  }
+}
 
 /** One row per member with status and dues derived from the latest membership (nothing is stored). */
 function derivedRows(today: string) {
@@ -74,9 +97,13 @@ function derivedRows(today: string) {
     )`;
 }
 
-export async function listMembers(opts: { q?: string; filter?: MemberFilter; page?: number }, today: string): Promise<MemberList> {
+export async function listMembers(
+  opts: { q?: string; filter?: MemberFilter; page?: number; days?: EndingDays },
+  today: string,
+): Promise<MemberList> {
   const q = (opts.q ?? "").trim().slice(0, 100);
   const filter = opts.filter ?? "all";
+  const days = opts.days ?? 14;
   const search = searchCondition(q);
 
   const [countRow] = await prisma.$queryRaw<Record<MemberFilter, number>[]>`
@@ -85,7 +112,8 @@ export async function listMembers(opts: { q?: string; filter?: MemberFilter; pag
       COUNT(*) FILTER (WHERE status = 'Active')::int AS active,
       COUNT(*) FILTER (WHERE status = 'Expired')::int AS expired,
       COUNT(*) FILTER (WHERE status = 'Inactive')::int AS inactive,
-      COUNT(*) FILTER (WHERE dues > 0)::int AS dues
+      COUNT(*) FILTER (WHERE dues > 0)::int AS dues,
+      COUNT(*) FILTER (WHERE ${endingSql(today, days)})::int AS ending
     FROM rows WHERE ${search}`;
   const counts = countRow!;
   const total = counts[filter];
@@ -97,8 +125,8 @@ export async function listMembers(opts: { q?: string; filter?: MemberFilter; pag
   >`
     ${derivedRows(today)}
     SELECT id, code, name, phone, plan_name, end_date, status, dues::int AS dues FROM rows
-    WHERE ${search} AND ${FILTER_SQL[filter]}
-    ORDER BY created_at DESC, id DESC
+    WHERE ${search} AND ${filterSql(filter, today, days)}
+    ORDER BY ${filter === "ending" ? Prisma.sql`end_date ASC, id ASC` : Prisma.sql`created_at DESC, id DESC`}
     LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
 
   return {
