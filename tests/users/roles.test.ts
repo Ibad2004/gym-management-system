@@ -31,7 +31,7 @@ function pageFiles(dir: string): string[] {
 }
 
 describe("role checks", () => {
-  it("USR-8: only Admin may open staff and role-change areas; everyone may open the dashboard", () => {
+  it("FR-USR-7, NFR-SEC-2: only Admin may open staff and role-change areas; everyone may open the dashboard", () => {
     const roles: Role[] = ["Admin", "Receptionist", "Trainer", "Member"];
     for (const role of roles) {
       expect(canAccess(role, "dashboard")).toBe(true);
@@ -41,7 +41,7 @@ describe("role checks", () => {
     }
   });
 
-  it("USR-8: the sidebar menu depends on the role", () => {
+  it("Extra: the sidebar menu depends on the role", () => {
     // Increment 2 menus: front desk for Admin and Receptionist, management for Admin only.
     expect(menuFor("Admin").map((i) => [i.group, i.href])).toEqual([
       ["Front desk", "/members"],
@@ -66,13 +66,13 @@ describe("role checks", () => {
     }
   });
 
-  it("USR-8: without a session every protected area sends the user to /login", async () => {
+  it("FR-USR-7, NFR-SEC-2: without a session every protected area sends the user to /login", async () => {
     expect(await redirectOf(() => requireUser("dashboard"))).toBe("/login");
     cookieJar.set(SESSION_COOKIE, "forged-token");
     expect(await redirectOf(() => requireUser("staff"))).toBe("/login");
   });
 
-  it("USR-8: a non-Admin is turned away from Admin pages on the server", async () => {
+  it("FR-USR-7, NFR-SEC-2: a non-Admin is turned away from Admin pages on the server", async () => {
     for (const role of ["Receptionist", "Trainer", "Member"] as const) {
       cookieJar.clear();
       await signInAs(role);
@@ -82,7 +82,7 @@ describe("role checks", () => {
     }
   });
 
-  it("USR-8: Admin server actions refuse non-Admin callers and change nothing", async () => {
+  it("FR-USR-1, FR-USR-2, FR-USR-3, FR-USR-7, NFR-SEC-2: Admin server actions refuse non-Admin callers and change nothing", async () => {
     const admin = await makeUser({ role: "Admin" });
     await signInAs("Receptionist");
 
@@ -105,7 +105,7 @@ describe("role checks", () => {
     });
   });
 
-  it("USR-8: an Admin can use the staff actions, and the last-Admin rule shows as an error", async () => {
+  it("FR-USR-1, FR-USR-4: an Admin can use the staff actions, and the last-Admin rule shows as an error", async () => {
     const admin = await signInAs("Admin");
     const created = await createStaffAction(
       undefined,
@@ -117,7 +117,7 @@ describe("role checks", () => {
     expect(refused?.error).toMatch(/last active Admin/);
   });
 
-  it("USR-8: every page under the signed-in area checks the role on the server", () => {
+  it("FR-USR-7, NFR-SEC-2: every page under the signed-in area checks the role on the server", () => {
     const root = join(process.cwd(), "src", "app", "(app)");
     const pages = pageFiles(root);
     expect(pages.length).toBeGreaterThanOrEqual(5);

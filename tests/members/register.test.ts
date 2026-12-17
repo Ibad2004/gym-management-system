@@ -26,7 +26,7 @@ async function counts() {
 }
 
 describe("register member", () => {
-  it("MEM-1: creates user, member, membership and first payment together", async () => {
+  it("FR-MEM-1, FR-MEM-2, FR-PAY-1: creates user, member, membership and first payment together", async () => {
     const { staff, plan } = await setup();
     const r = await registerMember(staff.id, input(plan.id, { email: "Zainab@Mail.test", emergencyContact: "Ali 0300 1112223" }), NOW);
 
@@ -39,14 +39,14 @@ describe("register member", () => {
     expect(payment).toMatchObject({ amountPkr: 3000, method: "CASH", recordedBy: staff.id, receiptNo: r.receiptNo });
   });
 
-  it("MEM-1: if a step fails inside the transaction nothing is saved", async () => {
+  it("FR-MEM-1, NFR-REL-2: if a step fails inside the transaction nothing is saved", async () => {
     const { plan } = await setup();
     // The payment insert fails (unknown recorder) after user, member and membership were written.
     await expect(registerMember(999_999, input(plan.id), NOW)).rejects.toThrow();
     expect(await counts()).toEqual({ users: 0, members: 0, memberships: 0, payments: 0 });
   });
 
-  it("MEM-2: membership starts today in Karachi, ends start + days - 1, saves the plan price", async () => {
+  it("FR-MEM-1, FR-PAY-5: membership starts today in Karachi, ends start + days - 1, saves the plan price", async () => {
     const { staff, plan } = await setup(3000, 30);
     // 23:30 UTC on 16 Dec is already 17 Dec in Karachi.
     const r = await registerMember(staff.id, input(plan.id), new Date("2026-12-16T23:30:00Z"));
@@ -57,7 +57,7 @@ describe("register member", () => {
     expect(ms.priceAtPurchase).toBe(3000);
   });
 
-  it("MEM-3: phone is required and needs at least 10 digits", async () => {
+  it("FR-MEM-1, NFR-SEC-3: phone is required and needs at least 10 digits", async () => {
     const { staff, plan } = await setup();
     for (const phone of ["", "   ", "0300-12", "abc"]) {
       await expect(registerMember(staff.id, input(plan.id, { phone }), NOW)).rejects.toThrow(MESSAGES.phone);
@@ -65,7 +65,7 @@ describe("register member", () => {
     expect(await counts()).toEqual({ users: 0, members: 0, memberships: 0, payments: 0 });
   });
 
-  it("MEM-3: a phone used by anyone is refused in any format, naming the owner", async () => {
+  it("FR-MEM-7: a phone used by anyone is refused in any format, naming the owner", async () => {
     const { staff, plan } = await setup();
     const first = await registerMember(staff.id, input(plan.id, { name: "Hamza Malik", phone: "0300 1234567" }), NOW);
     for (const phone of ["03001234567", "+92 300 1234567", "92-300-123-4567", "0300-1234567"]) {
@@ -81,11 +81,11 @@ describe("register member", () => {
     expect(await prisma.member.count()).toBe(1);
   });
 
-  it("MEM-3: the database refuses a Member account without a phone", async () => {
+  it("FR-MEM-1: the database refuses a Member account without a phone", async () => {
     await expect(makeUser({ role: "Member", phone: null })).rejects.toThrow();
   });
 
-  it("MEM-3: two registrations of the same phone at once: one wins, the other gets the message", async () => {
+  it("FR-MEM-7: two registrations of the same phone at once: one wins, the other gets the message", async () => {
     const { staff, plan } = await setup();
     const results = await Promise.allSettled([
       registerMember(staff.id, input(plan.id, { name: "A Person" }), NOW),
@@ -97,7 +97,7 @@ describe("register member", () => {
     expect(rejected.reason.message).toMatch(/^This phone number is already used by /);
   });
 
-  it("MEM-4: a one-time password is returned once, stored only as a hash, and must be changed at first login", async () => {
+  it("FR-AUTH-7, FR-AUTH-9: a one-time password is returned once, stored only as a hash, and must be changed at first login", async () => {
     const { staff, plan } = await setup();
     const a = await registerMember(staff.id, input(plan.id), NOW);
     const b = await registerMember(staff.id, input(plan.id, { phone: "03334445556" }), NOW);
@@ -113,14 +113,14 @@ describe("register member", () => {
     expect(result.ok && result.mustChangePassword).toBe(true);
   });
 
-  it("MEM-5: member codes come from a sequence: GYM-0001, GYM-0002", async () => {
+  it("FR-MEM-2: member codes come from a sequence: GYM-0001, GYM-0002", async () => {
     const { staff, plan } = await setup();
     const a = await registerMember(staff.id, input(plan.id), NOW);
     const b = await registerMember(staff.id, input(plan.id, { phone: "03334445556" }), NOW);
     expect([a.memberCode, b.memberCode]).toEqual(["GYM-0001", "GYM-0002"]);
   });
 
-  it("MEM-5 PAY-1: member codes and receipt numbers stay unique under simultaneous registrations", async () => {
+  it("FR-MEM-2, FR-PAY-2: member codes and receipt numbers stay unique under simultaneous registrations", async () => {
     const { staff, plan } = await setup();
     const results = await Promise.all(
       Array.from({ length: 6 }, (_, i) => registerMember(staff.id, input(plan.id, { phone: `0345000000${i}` }), NOW)),
@@ -133,7 +133,7 @@ describe("register member", () => {
     }
   });
 
-  it("PAY-1: amount must be given, whole rupees, 0 up to the plan price", async () => {
+  it("FR-PAY-1, NFR-SEC-3: amount must be given, whole rupees, 0 up to the plan price", async () => {
     const { staff, plan } = await setup(3000);
     await expect(registerMember(staff.id, input(plan.id, { amount: "" }), NOW)).rejects.toThrow(MESSAGES.amountEmpty);
     await expect(registerMember(staff.id, input(plan.id, { amount: "3001" }), NOW)).rejects.toThrow(MESSAGES.amountTooHigh);
@@ -146,19 +146,19 @@ describe("register member", () => {
     expect((await prisma.payment.findFirstOrThrow()).method).toBe("BANK_TRANSFER");
   });
 
-  it("PAY-1: paying 0 registers the member with the full price as dues and no receipt", async () => {
+  it("FR-PAY-1, FR-PAY-6: paying 0 registers the member with the full price as dues and no receipt", async () => {
     const { staff, plan } = await setup(3000);
     const r = await registerMember(staff.id, input(plan.id, { amount: "0" }), NOW);
     expect(r).toMatchObject({ amountPaid: 0, dues: 3000, receiptNo: null });
     expect(await prisma.payment.count()).toBe(0);
   });
 
-  it("PAY-1: method must be Cash or Bank transfer", async () => {
+  it("FR-PAY-1, NFR-SEC-3: method must be Cash or Bank transfer", async () => {
     const { staff, plan } = await setup();
     await expect(registerMember(staff.id, input(plan.id, { method: "CARD" }), NOW)).rejects.toThrow(MESSAGES.method);
   });
 
-  it("MEM-1: name is required; trainer is optional but must be an active Trainer", async () => {
+  it("FR-MEM-1, FR-MEM-5: name is required; trainer is optional but must be an active Trainer", async () => {
     const { staff, plan } = await setup();
     await expect(registerMember(staff.id, input(plan.id, { name: " " }), NOW)).rejects.toThrow(MESSAGES.name);
 
@@ -172,7 +172,7 @@ describe("register member", () => {
     expect((await prisma.member.findUniqueOrThrow({ where: { id: r.memberId } })).trainerId).toBe(trainer.id);
   });
 
-  it("MEM-1: an email already used is refused; an empty email is allowed", async () => {
+  it("FR-MEM-7: an email already used is refused; an empty email is allowed", async () => {
     const { staff, plan } = await setup();
     await makeUser({ email: "taken@gym.test", name: "Ayesha Noor" });
     await expect(registerMember(staff.id, input(plan.id, { email: "TAKEN@gym.test" }), NOW)).rejects.toThrow(

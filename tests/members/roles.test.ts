@@ -53,7 +53,7 @@ async function nothingChanged(planId: number, memberId: number) {
 }
 
 describe("increment 2 role checks", () => {
-  it("USR-8: Plans is Admin only; Members is Admin and Receptionist only", () => {
+  it("FR-USR-7, NFR-SEC-2: Plans is Admin only; Members is Admin and Receptionist only", () => {
     const roles: Role[] = ["Admin", "Receptionist", "Trainer", "Member"];
     for (const role of roles) {
       expect(canAccess(role, "plans")).toBe(role === "Admin");
@@ -61,7 +61,7 @@ describe("increment 2 role checks", () => {
     }
   });
 
-  it("USR-8: signed-out users are sent to login from every new page area and action", async () => {
+  it("FR-USR-7, NFR-SEC-2: signed-out users are sent to login from every new page area and action", async () => {
     const { plan, memberId } = await fixture();
     expect(await redirectOf(() => requireUser("plans"))).toBe("/login");
     expect(await redirectOf(() => requireUser("members"))).toBe("/login");
@@ -71,7 +71,7 @@ describe("increment 2 role checks", () => {
     await nothingChanged(plan.id, memberId);
   });
 
-  it("USR-8: Trainer and Member are refused on every new page area and action", async () => {
+  it("FR-USR-7, NFR-SEC-2, NFR-PRIV-1: Trainer and Member are refused on every new page area and action", async () => {
     const { plan, memberId } = await fixture();
     for (const role of ["Trainer", "Member"] as const) {
       await signInAs(role);
@@ -84,7 +84,7 @@ describe("increment 2 role checks", () => {
     await nothingChanged(plan.id, memberId);
   });
 
-  it("USR-8: a Receptionist is refused on Plans but may use the member actions", async () => {
+  it("FR-USR-7, NFR-SEC-2: a Receptionist is refused on Plans but may use the member actions", async () => {
     const { plan, memberId } = await fixture();
     await signInAs("Receptionist");
     expect(await redirectOf(() => requireUser("plans"))).toBe("/not-allowed");
@@ -103,7 +103,7 @@ describe("increment 2 role checks", () => {
     expect(refused).toMatchObject({ error: "The amount cannot be more than the plan price.", values: { name: "Too Much" } });
   });
 
-  it("USR-8: an Admin may use the plan actions", async () => {
+  it("FR-USR-7, NFR-SEC-2: an Admin may use the plan actions", async () => {
     await signInAs("Admin");
     expect(await createPlanAction(undefined, form({ name: "Quarterly", days: "90", price: "8,000" }))).toMatchObject({
       message: "Plan saved",
@@ -117,7 +117,7 @@ describe("increment 2 role checks", () => {
     });
   });
 
-  it("USR-8: every new page and action file checks the right area on the server", () => {
+  it("FR-USR-7, NFR-SEC-2: every new page and action file checks the right area on the server", () => {
     const app = join(process.cwd(), "src", "app");
     const expectArea = (file: string, area: string) =>
       expect(readFileSync(join(app, file), "utf8"), file).toMatch(new RegExp(`await requireUser\\("${area}"\\)`));
@@ -137,7 +137,7 @@ describe("increment 2 role checks", () => {
     }
   });
 
-  it("MEM-9: a member lands on their home with code, plan, end date and status; staff land on Members", async () => {
+  it("FR-MP-1, FR-USR-7, NFR-PRIV-1: a member lands on their home with code, plan, end date and status, and cannot open staff pages; staff land on Members", async () => {
     const { memberId } = await fixture();
     expect(homeFor("Member")).toBe("/");
     expect(homeFor("Admin")).toBe("/members");

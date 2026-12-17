@@ -7,7 +7,7 @@ import { setMemberActive } from "@/lib/members/manage";
 import { makePlan, makeUser, NOW } from "../helpers/factory";
 
 describe("derived status and dues", () => {
-  it("MEM-6: Active up to and including the end date, Expired the day after, Inactive when deactivated", () => {
+  it("FR-MEM-6: Active up to and including the end date, Expired the day after, Inactive when deactivated", () => {
     expect(memberStatus(true, "2027-01-15", "2027-01-14")).toBe("Active");
     expect(memberStatus(true, "2027-01-15", "2027-01-15")).toBe("Active");
     expect(memberStatus(true, "2027-01-15", "2027-01-16")).toBe("Expired");
@@ -15,7 +15,7 @@ describe("derived status and dues", () => {
     expect(memberStatus(true, null, "2027-01-10")).toBe("Expired");
   });
 
-  it("MEM-6: list and profile derive the same status from the database on each day", async () => {
+  it("FR-MEM-6: list and profile derive the same status from the database on each day", async () => {
     const staff = await makeUser({ role: "Receptionist" });
     const plan = await makePlan({ days: 30 });
     const r = await registerMember(staff.id, { name: "Ali Raza", phone: "03001112223", planId: plan.id, amount: "0", method: "CASH" }, NOW);
@@ -32,7 +32,7 @@ describe("derived status and dues", () => {
     expect((await listMembers({}, "2027-01-01")).rows[0]!.status).toBe("Inactive");
   });
 
-  it("MEM-6 PAY-5: status and dues are not stored in any table", async () => {
+  it("FR-MEM-6, FR-PAY-6: status and dues are not stored in any table", async () => {
     const columns = await prisma.$queryRaw<{ column_name: string }[]>`
       SELECT column_name FROM information_schema.columns
       WHERE table_name IN ('members', 'memberships', 'payments', 'users')`;
@@ -40,7 +40,7 @@ describe("derived status and dues", () => {
     expect(names.filter((n) => /status|dues|balance/.test(n))).toEqual([]);
   });
 
-  it("PAY-5: dues are the saved price minus payments, reversals counted as negative", async () => {
+  it("FR-PAY-6: dues are the saved price minus payments, reversals counted as negative", async () => {
     expect(duesOf(3000, [])).toBe(3000);
     expect(duesOf(3000, [{ amountPkr: 2500 }])).toBe(500);
     expect(duesOf(3000, [{ amountPkr: 3000 }, { amountPkr: -3000 }, { amountPkr: 1000 }])).toBe(2000);
@@ -60,7 +60,7 @@ describe("derived status and dues", () => {
     expect((await listMembers({}, "2026-12-20")).rows[0]!.dues).toBe(3000);
   });
 
-  it("PAY-5: only the latest membership counts for dues", async () => {
+  it("FR-PAY-6: only the latest membership counts for dues", async () => {
     const staff = await makeUser({ role: "Receptionist" });
     const plan = await makePlan({ price: 3000 });
     const r = await registerMember(staff.id, { name: "Bilal Ahmed", phone: "03003334445", planId: plan.id, amount: "1000", method: "CASH" }, NOW);

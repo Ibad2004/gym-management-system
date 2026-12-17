@@ -9,7 +9,7 @@ import { createStaff } from "@/lib/users/staff";
 import { cookieJar, redirectOf } from "../helpers/next-mocks";
 
 describe("one-time password", () => {
-  it("AUTH-7: a new account gets a one-time password stored only as a hash, with must_change_password set", async () => {
+  it("FR-AUTH-7, NFR-SEC-1: a new account gets a one-time password stored only as a hash, with must_change_password set", async () => {
     const { userId, oneTimePassword } = await createStaff({
       name: "Hina Khan",
       email: "hina@gym.test",
@@ -24,7 +24,7 @@ describe("one-time password", () => {
     expect(await verifyPassword(oneTimePassword, user.passwordHash)).toBe(true);
   });
 
-  it("AUTH-7: at first login the user must set a password before reaching any other page", async () => {
+  it("FR-AUTH-3: at first login the user must set a password before reaching any other page", async () => {
     const { oneTimePassword } = await createStaff({
       name: "Omar Shah",
       email: "omar@gym.test",
@@ -56,7 +56,7 @@ describe("one-time password", () => {
     expect(again.ok && again.mustChangePassword).toBe(false);
   });
 
-  it("AUTH-7: setting the password ends the user's other sessions but keeps the current one", async () => {
+  it("FR-AUTH-3: setting the password ends the user's other sessions but keeps the current one", async () => {
     const { userId } = await createStaff({ name: "Asad", email: "asad@gym.test", role: "Trainer" });
     const current = await createSession(userId);
     const other = await createSession(userId);

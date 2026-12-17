@@ -5,7 +5,7 @@ import { seedFirstAdmin } from "@/lib/seed";
 import { makeUser } from "../helpers/factory";
 
 describe("seed", () => {
-  it("USR-9: creates the first Admin from ADMIN_EMAIL and ADMIN_PASSWORD", async () => {
+  it("Setup: creates the first Admin from ADMIN_EMAIL and ADMIN_PASSWORD", async () => {
     const result = await seedFirstAdmin({ ADMIN_EMAIL: "Owner@Gym.test", ADMIN_PASSWORD: "seeded-pass-123" });
     expect(result.created).toBe(true);
 
@@ -15,14 +15,14 @@ describe("seed", () => {
     expect((await login("owner@gym.test", "seeded-pass-123")).ok).toBe(true);
   });
 
-  it("USR-9: does nothing when an Admin already exists", async () => {
+  it("Setup: does nothing when an Admin already exists", async () => {
     await makeUser({ role: "Admin" });
     const result = await seedFirstAdmin({ ADMIN_EMAIL: "owner@gym.test", ADMIN_PASSWORD: "seeded-pass-123" });
     expect(result.created).toBe(false);
     expect(await prisma.user.count()).toBe(1);
   });
 
-  it("USR-9: refuses missing or weak values", async () => {
+  it("Setup: refuses missing or weak values", async () => {
     await expect(seedFirstAdmin({ ADMIN_EMAIL: "", ADMIN_PASSWORD: "seeded-pass-123" })).rejects.toThrow(/ADMIN_EMAIL/);
     await expect(seedFirstAdmin({ ADMIN_EMAIL: "owner@gym.test", ADMIN_PASSWORD: "short" })).rejects.toThrow(
       /ADMIN_PASSWORD/,

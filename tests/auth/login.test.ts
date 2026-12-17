@@ -4,7 +4,7 @@ import { LOCK_MINUTES, LOGIN_ERROR, MAX_FAILED_LOGINS, login } from "@/lib/auth/
 import { makeUser, minutesFrom, PASSWORD } from "../helpers/factory";
 
 describe("login", () => {
-  it("AUTH-1: logs in with email and password and creates a session", async () => {
+  it("FR-AUTH-1: logs in with email and password and creates a session", async () => {
     const user = await makeUser({ email: "sara@gym.test" });
     const result = await login("  Sara@Gym.test ", PASSWORD);
     expect(result.ok).toBe(true);
@@ -13,7 +13,7 @@ describe("login", () => {
     expect(await prisma.session.count({ where: { userId: user.id } })).toBe(1);
   });
 
-  it("AUTH-2: logs in with phone number and password, in any common format", async () => {
+  it("FR-AUTH-1: logs in with phone number and password, in any common format", async () => {
     const user = await makeUser({ email: null, phone: "03001234567" });
     for (const phone of ["03001234567", "+92 300 1234567", "0300-123-4567"]) {
       const result = await login(phone, PASSWORD);
@@ -22,7 +22,7 @@ describe("login", () => {
     }
   });
 
-  it("AUTH-3: returns the same generic error for every kind of failure", async () => {
+  it("FR-AUTH-1, NFR-SEC-2: returns the same generic error for every kind of failure", async () => {
     await makeUser({ email: "a@gym.test" });
     await makeUser({ email: "off@gym.test", isActive: false });
     const locked = await makeUser({ email: "locked@gym.test" });
@@ -44,7 +44,7 @@ describe("login", () => {
     expect(await prisma.session.count()).toBe(0);
   });
 
-  it("AUTH-4: locks the account for 15 minutes after 5 failed logins", async () => {
+  it("FR-AUTH-6: locks the account for 15 minutes after 5 failed logins", async () => {
     const user = await makeUser({ email: "lock@gym.test" });
     const t0 = new Date("2026-12-17T10:00:00Z");
 
@@ -71,7 +71,7 @@ describe("login", () => {
     expect(row.lockedUntil).toBeNull();
   });
 
-  it("AUTH-4: a successful login resets the failed-login counter", async () => {
+  it("FR-AUTH-6: a successful login resets the failed-login counter", async () => {
     const user = await makeUser({ email: "reset@gym.test" });
     await login("reset@gym.test", "wrong-password");
     await login("reset@gym.test", "wrong-password");

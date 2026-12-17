@@ -14,7 +14,7 @@ function tokenFromMail(): string {
 }
 
 describe("forgot password", () => {
-  it("AUTH-8: sends a reset link by email to an account that has an email", async () => {
+  it("FR-AUTH-4: sends a reset link by email to an account that has an email", async () => {
     await makeUser({ email: "zara@gym.test" });
     await requestPasswordReset("ZARA@gym.test");
     expect(testOutbox).toHaveLength(1);
@@ -22,7 +22,7 @@ describe("forgot password", () => {
     expect(tokenFromMail()).toBeTruthy();
   });
 
-  it("AUTH-8: does nothing for accounts without an email, unknown addresses or inactive accounts", async () => {
+  it("FR-AUTH-4: does nothing for accounts without an email, unknown addresses or inactive accounts", async () => {
     await makeUser({ email: null, phone: "03111111111" });
     await makeUser({ email: "gone@gym.test", isActive: false });
     await requestPasswordReset("03111111111");
@@ -32,7 +32,7 @@ describe("forgot password", () => {
     expect(await prisma.passwordToken.count()).toBe(0);
   });
 
-  it("AUTH-9: the reset token is stored only as a hash and expires after 30 minutes", async () => {
+  it("FR-AUTH-4: the reset token is stored only as a hash and expires after 30 minutes", async () => {
     const t0 = new Date("2026-12-17T10:00:00Z");
     await makeUser({ email: "exp@gym.test" });
     await requestPasswordReset("exp@gym.test", t0);
@@ -46,7 +46,7 @@ describe("forgot password", () => {
     expect(late).toEqual({ ok: false, error: RESET_LINK_ERROR });
   });
 
-  it("AUTH-9: a reset token works exactly once", async () => {
+  it("FR-AUTH-4: a reset token works exactly once", async () => {
     const user = await makeUser({ email: "once@gym.test" });
     await requestPasswordReset("once@gym.test");
     const token = tokenFromMail();
@@ -59,7 +59,7 @@ describe("forgot password", () => {
     expect(row.mustChangePassword).toBe(false);
   });
 
-  it("AUTH-9: two parallel uses of the same token: only one succeeds", async () => {
+  it("FR-AUTH-4: two parallel uses of the same token: only one succeeds", async () => {
     await makeUser({ email: "race@gym.test" });
     await requestPasswordReset("race@gym.test");
     const token = tokenFromMail();
@@ -70,7 +70,7 @@ describe("forgot password", () => {
     expect(results.filter((r) => r.ok)).toHaveLength(1);
   });
 
-  it("AUTH-9: a new request makes the older link invalid, and a reset ends all sessions", async () => {
+  it("FR-AUTH-4: a new request makes the older link invalid, and a reset ends all sessions", async () => {
     const user = await makeUser({ email: "two@gym.test" });
     const session = await createSession(user.id);
     await requestPasswordReset("two@gym.test");
@@ -83,7 +83,7 @@ describe("forgot password", () => {
     expect(await validateSession(session)).toBeNull();
   });
 
-  it("AUTH-9: made-up tokens are refused", async () => {
+  it("FR-AUTH-4: made-up tokens are refused", async () => {
     expect(await resetPassword("not-a-token", "whatever-123")).toEqual({ ok: false, error: RESET_LINK_ERROR });
     expect(await resetPassword("", "whatever-123")).toEqual({ ok: false, error: RESET_LINK_ERROR });
   });

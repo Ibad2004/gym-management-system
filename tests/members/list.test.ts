@@ -28,7 +28,7 @@ async function seedMembers() {
 }
 
 describe("members list", () => {
-  it("MEM-7: filter pills count Active, Expired, Inactive and With dues", async () => {
+  it("FR-MEM-6, FR-PAY-4: filter pills count Active, Expired, Inactive and With dues", async () => {
     await seedMembers();
     const list = await listMembers({}, TODAY);
     expect(list.counts).toEqual({ all: 4, active: 2, expired: 1, inactive: 1, dues: 1 });
@@ -38,7 +38,7 @@ describe("members list", () => {
     expect((await listMembers({ filter: "dues" }, TODAY)).rows.map((r) => [r.name, r.dues])).toEqual([["Ayesha Noor", 500]]);
   });
 
-  it("MEM-7: newest member first", async () => {
+  it("FR-MEM-3: newest member first", async () => {
     await seedMembers();
     expect((await listMembers({}, TODAY)).rows.map((r) => r.name)).toEqual([
       "Zainab Ali",
@@ -48,7 +48,7 @@ describe("members list", () => {
     ]);
   });
 
-  it("MEM-7: search matches name, phone digits and member code, ignoring case, spaces and dashes", async () => {
+  it("FR-MEM-3: search matches name, phone digits and member code, ignoring case, spaces and dashes", async () => {
     const { hamza } = await seedMembers();
     const names = async (q: string) => (await listMembers({ q }, TODAY)).rows.map((r) => r.name);
     expect(await names("hamza")).toEqual(["Hamza Malik"]);
@@ -62,7 +62,7 @@ describe("members list", () => {
     expect(await names("nobody here")).toEqual([]);
   });
 
-  it("MEM-7: counts follow the search, and search combines with a filter", async () => {
+  it("FR-MEM-3, FR-PAY-4: counts follow the search, and search combines with a filter", async () => {
     await seedMembers();
     const list = await listMembers({ q: "a", filter: "inactive" }, TODAY);
     expect(list.rows.map((r) => r.name)).toEqual(["Zainab Ali"]);
@@ -70,7 +70,7 @@ describe("members list", () => {
     expect(one.counts).toEqual({ all: 1, active: 0, expired: 1, inactive: 0, dues: 0 });
   });
 
-  it("MEM-7: pages hold 25 rows", async () => {
+  it("FR-MEM-3: pages hold 25 rows", async () => {
     const staff = await makeUser({ role: "Receptionist" });
     const plan = await makePlan();
     // Insert directly for speed: 27 members with a membership each.
@@ -91,7 +91,7 @@ describe("members list", () => {
     expect((await listMembers({ page: 99 }, TODAY)).page).toBe(2);
   });
 
-  it("MEM-8: deactivating keeps the member, blocks login and ends sessions; reactivating restores", async () => {
+  it("FR-MEM-8, FR-USR-9: deactivating keeps the member, blocks login and ends sessions; reactivating restores", async () => {
     const { zainab, hamza } = await seedMembers();
     expect(await prisma.member.count()).toBe(4);
 
@@ -106,7 +106,7 @@ describe("members list", () => {
     expect((await login("03451112223", zainab.oneTimePassword)).ok).toBe(true);
   });
 
-  it("MEM-8: only an active Trainer can be assigned; None removes the trainer", async () => {
+  it("FR-MEM-5: only an active Trainer can be assigned; None removes the trainer", async () => {
     const { hamza } = await seedMembers();
     const trainer = await makeUser({ role: "Trainer" });
     const off = await makeUser({ role: "Trainer", isActive: false });

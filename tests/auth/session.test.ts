@@ -11,7 +11,7 @@ import {
 import { makeUser, minutesFrom } from "../helpers/factory";
 
 describe("sessions", () => {
-  it("AUTH-5: issues a random 32-byte token and stores only its SHA-256 hash", async () => {
+  it("FR-AUTH-5, NFR-SEC-1: issues a random 32-byte token and stores only its SHA-256 hash", async () => {
     const user = await makeUser();
     const token = await createSession(user.id);
     expect(Buffer.from(token, "base64url")).toHaveLength(32);
@@ -25,7 +25,7 @@ describe("sessions", () => {
     expect(other).not.toBe(token);
   });
 
-  it("AUTH-5: session cookie is httpOnly, SameSite=Lax, and Secure only in production", () => {
+  it("FR-AUTH-5, NFR-SEC-1: session cookie is httpOnly, SameSite=Lax, and Secure only in production", () => {
     const env = process.env as Record<string, string | undefined>;
     const original = env.NODE_ENV;
     try {
@@ -37,7 +37,7 @@ describe("sessions", () => {
     }
   });
 
-  it("AUTH-5: every request is checked against the database; unknown or removed tokens fail", async () => {
+  it("FR-AUTH-5, NFR-SEC-1: every request is checked against the database; unknown or removed tokens fail", async () => {
     const user = await makeUser();
     const token = await createSession(user.id);
     expect((await validateSession(token))?.user.id).toBe(user.id);
@@ -48,7 +48,7 @@ describe("sessions", () => {
     expect(await validateSession(token)).toBeNull();
   });
 
-  it("AUTH-6: a session idle for 60 minutes expires and is removed", async () => {
+  it("FR-AUTH-5: a session idle for 60 minutes expires and is removed", async () => {
     const user = await makeUser();
     const t0 = new Date("2026-12-17T10:00:00Z");
     const token = await createSession(user.id, t0);
@@ -57,7 +57,7 @@ describe("sessions", () => {
     expect(await prisma.session.count()).toBe(0);
   });
 
-  it("AUTH-6: activity slides the 60-minute window forward", async () => {
+  it("FR-AUTH-5: activity slides the 60-minute window forward", async () => {
     const user = await makeUser();
     const t0 = new Date("2026-12-17T10:00:00Z");
     const token = await createSession(user.id, t0);
@@ -68,7 +68,7 @@ describe("sessions", () => {
     expect(await validateSession(token, minutesFrom(t0, 178))).toBeNull();
   });
 
-  it("AUTH-5: a session of a deactivated user is refused even if it was not removed", async () => {
+  it("FR-USR-3, FR-USR-9: a session of a deactivated user is refused even if it was not removed", async () => {
     const user = await makeUser();
     const token = await createSession(user.id);
     await prisma.user.update({ where: { id: user.id }, data: { isActive: false } });

@@ -16,17 +16,17 @@ async function register(planId: number, extra: Record<string, unknown> = {}) {
 }
 
 describe("plans", () => {
-  it("PLN-1: creates a plan with name, days and whole-rupee price", async () => {
+  it("FR-PLN-1: creates a plan with name, days and whole-rupee price", async () => {
     const plan = await createPlan({ name: " Monthly ", days: "30", price: "3,000" });
     expect(plan).toMatchObject({ name: "Monthly", durationDays: 30, pricePkr: 3000, isActive: true });
   });
 
-  it("PLN-1: refuses a duplicate name in any letter case", async () => {
+  it("FR-PLN-1: refuses a duplicate name in any letter case", async () => {
     await createPlan({ name: "Monthly", days: 30, price: 3000 });
     await expect(createPlan({ name: "monthly", days: 30, price: 2000 })).rejects.toThrow("A plan with this name already exists.");
   });
 
-  it("PLN-1: validates days 1 to 3,650 and price 0 to 1,000,000 whole rupees", async () => {
+  it("FR-PLN-1, NFR-SEC-3: validates days 1 to 3,650 and price 0 to 1,000,000 whole rupees", async () => {
     const bad: [unknown, unknown][] = [
       [0, 100],
       [3651, 100],
@@ -47,14 +47,14 @@ describe("plans", () => {
     await expect(createPlan({ name: "", days: 30, price: 100 })).rejects.toThrow(PlanRuleError);
   });
 
-  it("PLN-1: editing a price validates the new price", async () => {
+  it("FR-PLN-2, NFR-SEC-3: editing a price validates the new price", async () => {
     const plan = await makePlan({ price: 3000 });
     await expect(updatePlanPrice(plan.id, "abc")).rejects.toThrow(PlanRuleError);
     await expect(updatePlanPrice(plan.id, 2_000_000)).rejects.toThrow(PlanRuleError);
     expect((await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).pricePkr).toBe(3000);
   });
 
-  it("PLN-2: a price change applies to later purchases only; old memberships keep their price", async () => {
+  it("FR-PLN-2, FR-PAY-5: a price change applies to later purchases only; old memberships keep their price", async () => {
     const plan = await makePlan({ price: 3000 });
     const first = await register(plan.id);
     await updatePlanPrice(plan.id, "3,500");
@@ -68,7 +68,7 @@ describe("plans", () => {
     expect(first.dues).toBe(3000);
   });
 
-  it("PLN-3: an inactive plan cannot be chosen at registration; reactivating allows it again", async () => {
+  it("FR-PLN-3: an inactive plan cannot be chosen at registration; reactivating allows it again", async () => {
     const plan = await makePlan({ name: "Student monthly", isActive: false });
     await expect(register(plan.id)).rejects.toThrow(MESSAGES.plan);
     expect(await prisma.member.count()).toBe(0);
@@ -82,7 +82,7 @@ describe("plans", () => {
     expect(await prisma.membership.count({ where: { planId: plan.id } })).toBe(1);
   });
 
-  it("PLN-4: counts members whose latest membership uses each plan", async () => {
+  it("Extra: counts members whose latest membership uses each plan", async () => {
     const monthly = await makePlan({ name: "Monthly" });
     const yearly = await makePlan({ name: "Yearly", days: 365, price: 28000 });
     const a = await register(monthly.id);
