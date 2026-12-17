@@ -155,11 +155,12 @@ export function initials(name: string): string {
     .join("");
 }
 
-export function Avatar({ name, className }: { name: string; className?: string }) {
+export function Avatar({ name, size = 38, className }: { name: string; size?: 38 | 64; className?: string }) {
   return (
     <span
       className={cx(
-        "grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-ink text-[13px] font-medium text-white",
+        "grid shrink-0 place-items-center rounded-full bg-ink font-medium text-white",
+        size === 64 ? "h-16 w-16 text-lg" : "h-[38px] w-[38px] text-[13px]",
         className,
       )}
       aria-hidden
@@ -207,4 +208,18 @@ const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
 
 export function formatDateTime(d: Date): string {
   return DATE_TIME.format(d);
+}
+
+/** Rounded pill used for choices and filters. Selected = ink with white text. */
+export function pillClass(selected: boolean, height: "36" | "40" = "40") {
+  return cx(
+    "inline-flex items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+    height === "40" ? "h-10" : "h-9",
+    selected ? "border-ink bg-ink text-white" : "border-ghost bg-white text-ink hover:bg-btn-hover",
+  );
+}
+
+/** Label used above a group of pills. */
+export function GroupLabel({ children }: { children: ReactNode }) {
+  return <span className="mb-1.5 block text-[13px] font-medium text-muted">{children}</span>;
 }

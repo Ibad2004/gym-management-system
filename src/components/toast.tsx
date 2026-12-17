@@ -1,0 +1,24 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+/** A short message in the corner that fades after a few seconds. Pass a new `at` to show it again. */
+export function Toast({ message, at }: { message?: string; at?: number }) {
+  const [hiddenAt, setHiddenAt] = useState<number>();
+
+  useEffect(() => {
+    if (!at) return;
+    const timer = setTimeout(() => setHiddenAt(at), 4000);
+    return () => clearTimeout(timer);
+  }, [at]);
+
+  if (!message || !at || hiddenAt === at) return null;
+  return (
+    <div
+      role="status"
+      className="fixed right-6 bottom-6 z-50 max-w-sm rounded-[10px] bg-ink px-4 py-3 text-sm text-white shadow-lg"
+    >
+      {message}
+    </div>
+  );
+}
