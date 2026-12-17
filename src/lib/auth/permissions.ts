@@ -22,6 +22,7 @@ export type MenuItem = { href: string; label: string; area: Area; group: string;
 const ITEM = {
   members: { href: "/members", label: "Members", area: "members", group: "Front desk", icon: "users" },
   register: { href: "/members/new", label: "Register member", area: "members", group: "Front desk", icon: "userPlus" },
+  renew: { href: "/renew", label: "Renew and pay", area: "members", group: "Front desk", icon: "refresh" },
   plans: { href: "/plans", label: "Plans", area: "plans", group: "Management", icon: "tag" },
   staff: { href: "/staff", label: "Staff and roles", area: "staff", group: "Management", icon: "shield" },
   roleChanges: { href: "/role-changes", label: "Role changes", area: "roleChanges", group: "Management", icon: "list" },
@@ -32,8 +33,8 @@ const ITEM = {
 
 const MENUS: Record<Role, MenuItem[]> = {
   // Admin registers members with the button on the Members page.
-  Admin: [ITEM.members, ITEM.plans, ITEM.staff, ITEM.roleChanges, ITEM.account],
-  Receptionist: [ITEM.members, ITEM.register, ITEM.account],
+  Admin: [ITEM.members, ITEM.renew, ITEM.plans, ITEM.staff, ITEM.roleChanges, ITEM.account],
+  Receptionist: [ITEM.members, ITEM.renew, ITEM.register, ITEM.account],
   Trainer: [ITEM.dashboard, ITEM.account],
   Member: [ITEM.home, ITEM.account],
 };

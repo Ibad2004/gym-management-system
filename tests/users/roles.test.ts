@@ -42,9 +42,10 @@ describe("role checks", () => {
   });
 
   it("Extra: the sidebar menu depends on the role", () => {
-    // Increment 2 menus: front desk for Admin and Receptionist, management for Admin only.
+    // Increment 3 menus: front desk for Admin and Receptionist, management for Admin only.
     expect(menuFor("Admin").map((i) => [i.group, i.href])).toEqual([
       ["Front desk", "/members"],
+      ["Front desk", "/renew"],
       ["Management", "/plans"],
       ["Management", "/staff"],
       ["Management", "/role-changes"],
@@ -52,6 +53,7 @@ describe("role checks", () => {
     ]);
     expect(menuFor("Receptionist").map((i) => [i.group, i.label])).toEqual([
       ["Front desk", "Members"],
+      ["Front desk", "Renew and pay"],
       ["Front desk", "Register member"],
       ["Account", "My account"],
     ]);

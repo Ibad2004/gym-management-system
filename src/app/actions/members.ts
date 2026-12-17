@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/guard";
 import { MemberRuleError, registerMember, type Registered } from "@/lib/members/register";
 import { assignTrainer, setMemberActive } from "@/lib/members/manage";
 import { issueMemberOneTimePassword, updateMemberDetails } from "@/lib/members/edit";
+import { renewMembership, type Renewed } from "@/lib/members/renew";
 import { userIdSchema } from "@/lib/validation";
 
 export type RegisterValues = Record<
@@ -93,6 +94,28 @@ export async function newOneTimePasswordAction(_prev: OneTimePasswordState, form
     return { ...issued, at: Date.now() };
   } catch (e) {
     if (e instanceof MemberRuleError) return { error: e.message, at: Date.now() };
+    throw e;
+  }
+}
+
+export type RenewState =
+  | { renewed: Renewed; error?: undefined; values?: undefined }
+  | { error: string; values: Record<"planId" | "amount" | "method", string>; renewed?: undefined }
+  | undefined;
+
+export async function renewMembershipAction(_prev: RenewState, form: FormData): Promise<RenewState> {
+  const { user } = await requireUser("members");
+  const values = {
+    planId: String(form.get("planId") ?? ""),
+    amount: String(form.get("amount") ?? ""),
+    method: String(form.get("method") ?? ""),
+  };
+  try {
+    const renewed = await renewMembership(user.id, memberId(form), values);
+    revalidatePath("/members", "layout");
+    return { renewed };
+  } catch (e) {
+    if (e instanceof MemberRuleError) return { error: e.message, values };
     throw e;
   }
 }
