@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { assignTrainerAction, setMemberActiveAction } from "@/app/actions/members";
-import { Button, pillClass } from "./ui";
+import { assignTrainerAction, newOneTimePasswordAction, setMemberActiveAction } from "@/app/actions/members";
+import { BackLink, Button, buttonClass, pillClass } from "./ui";
 import { Toast } from "./toast";
 
 function Submit({ children }: { children: React.ReactNode }) {
@@ -38,6 +39,90 @@ export function MemberActiveToggle({ memberId, isActive, name }: { memberId: num
         <Submit>{isActive ? "Deactivate" : "Reactivate"}</Submit>
       </form>
       <Toast message={state?.message} at={state?.at} />
+    </>
+  );
+}
+
+function NewOneTimePassword({ memberId, name, onIssued }: { memberId: number; name: string; onIssued: (s: Issued) => void }) {
+  const [state, action] = useActionState(async (prev: Awaited<ReturnType<typeof newOneTimePasswordAction>>, form: FormData) => {
+    const next = await newOneTimePasswordAction(prev, form);
+    if (next?.oneTimePassword) onIssued({ name: next.name, oneTimePassword: next.oneTimePassword });
+    return next;
+  }, undefined);
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!confirm(`Make a new one-time password for ${name}? Their old password stops working and they are logged out everywhere.`)) {
+          e.preventDefault();
+        }
+      }}
+    >
+      <input type="hidden" name="memberId" value={memberId} />
+      <Submit>New one-time password</Submit>
+      {state?.error && (
+        <span className="mt-1 block text-sm text-bad-fg" role="alert">
+          {state.error}
+        </span>
+      )}
+    </form>
+  );
+}
+
+type Issued = { name: string; oneTimePassword: string };
+
+/**
+ * Top of the member profile: the one-time password card (only right after it is made;
+ * it is gone when the page changes), the back link and the member buttons.
+ */
+export function ProfileActions({
+  memberId,
+  name,
+  isActive,
+  hasEmail,
+  dues,
+}: {
+  memberId: number;
+  name: string;
+  isActive: boolean;
+  hasEmail: boolean;
+  dues: number;
+}) {
+  const [issued, setIssued] = useState<Issued | null>(null);
+  return (
+    <>
+      {issued && (
+        <div className="mb-4 flex flex-col gap-3 rounded-[14px] bg-ink p-5 md:flex-row md:items-center md:justify-between" role="status">
+          <div className="min-w-0">
+            <p className="text-[13px] text-side-text">New one-time password for {issued.name}</p>
+            <p className="num mt-1 text-[34px] leading-tight font-semibold tracking-[1px] break-all text-volt select-all">
+              {issued.oneTimePassword}
+            </p>
+          </div>
+          <p className="text-sm leading-relaxed text-side-text md:max-w-[420px]">
+            Shown once. The old password stops working, the member is logged out everywhere, and they must set their own
+            password at the next login.
+          </p>
+        </div>
+      )}
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <BackLink href="/members">Back to members</BackLink>
+        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-start md:justify-end">
+          <MemberActiveToggle memberId={memberId} isActive={isActive} name={name} />
+          {!hasEmail && <NewOneTimePassword memberId={memberId} name={name} onIssued={setIssued} />}
+          <Link href={`/members/${memberId}/edit`} className={buttonClass("ghost")}>
+            Edit details
+          </Link>
+          {dues > 0 && (
+            <Link href={`/members/${memberId}/pay`} className={buttonClass("ghost")}>
+              Record payment
+            </Link>
+          )}
+          <Link href={`/members/${memberId}/renew`} className={buttonClass("primary")}>
+            Renew
+          </Link>
+        </div>
+      </div>
     </>
   );
 }

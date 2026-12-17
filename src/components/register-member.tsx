@@ -22,7 +22,7 @@ function Submit() {
 }
 
 /** Radio buttons drawn as pills. */
-function PillChoice({
+export function PillChoice({
   name,
   options,
   value,

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/guard";
 import { getMemberProfile, listActiveTrainers } from "@/lib/members/queries";
@@ -6,7 +5,8 @@ import { STATUS_TONE, daysLeftInclusive } from "@/lib/members/status";
 import { daysBetween, formatDay, fromDbDate, todayInKarachi } from "@/lib/dates";
 import { formatPkr } from "@/lib/money";
 import { Avatar, Card, PageBody, PageHeader, StatusBadge, cx, formatDateTime, table } from "@/components/ui";
-import { MemberActiveToggle, TrainerPicker } from "@/components/member-actions";
+import { ProfileActions, TrainerPicker } from "@/components/member-actions";
+import { SavedToast } from "@/components/toast";
 
 export const metadata = { title: "Member · Gym" };
 
@@ -21,8 +21,15 @@ function Labelled({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-export default async function MemberProfilePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MemberProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string }>;
+}) {
   await requireUser("members");
+  const sp = await searchParams;
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const today = todayInKarachi();
@@ -50,12 +57,14 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     <>
       <PageHeader title={member.user.name} subtitle={`Member ${member.memberCode}`} />
       <PageBody>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <Link href="/members" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
-            Back to members
-          </Link>
-          <MemberActiveToggle memberId={member.id} isActive={member.isActive} name={member.user.name} />
-        </div>
+        {sp.saved === "1" && <SavedToast message="Changes saved." />}
+        <ProfileActions
+          memberId={member.id}
+          name={member.user.name}
+          isActive={member.isActive}
+          hasEmail={Boolean(member.user.email)}
+          dues={latest ? dues : 0}
+        />
 
         <div className="grid items-start gap-5 xl:grid-cols-[1fr_1.5fr]">
           <div className="space-y-5">

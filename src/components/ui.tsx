@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 export function cx(...parts: (string | false | undefined)[]) {
@@ -13,22 +14,30 @@ const BUTTON: Record<ButtonVariant, string> = {
   ghost: "bg-white border-ghost text-ink hover:bg-btn-hover",
 };
 
+/** Button look, also used for links that act as buttons. */
+export function buttonClass(variant: ButtonVariant = "default", size: "sm" | "md" | "lg" = "md") {
+  return cx(
+    "inline-flex items-center justify-center rounded-[10px] border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-5 text-base" }[size],
+    BUTTON[variant],
+  );
+}
+
 export function Button({
   variant = "default",
   size = "md",
   className,
   ...props
 }: ComponentProps<"button"> & { variant?: ButtonVariant; size?: "sm" | "md" | "lg" }) {
+  return <button {...props} className={cx(buttonClass(variant, size), className)} />;
+}
+
+/** "Back to profile" style link above a page's cards. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <button
-      {...props}
-      className={cx(
-        "inline-flex items-center justify-center rounded-[10px] border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-5 text-base" }[size],
-        BUTTON[variant],
-        className,
-      )}
-    />
+    <Link href={href} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+      {children}
+    </Link>
   );
 }
 

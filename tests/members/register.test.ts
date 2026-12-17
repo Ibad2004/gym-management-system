@@ -176,7 +176,7 @@ describe("register member", () => {
     const { staff, plan } = await setup();
     await makeUser({ email: "taken@gym.test", name: "Ayesha Noor" });
     await expect(registerMember(staff.id, input(plan.id, { email: "TAKEN@gym.test" }), NOW)).rejects.toThrow(
-      "This email is already used by Ayesha Noor.",
+      "This email is already used by Ayesha Noor (Receptionist).",
     );
     await expect(registerMember(staff.id, input(plan.id, { email: "not-an-email" }), NOW)).rejects.toThrow(MESSAGES.email);
     const r = await registerMember(staff.id, input(plan.id, { email: "" }), NOW);

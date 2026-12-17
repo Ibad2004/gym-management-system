@@ -12,7 +12,7 @@ export class MemberRuleError extends Error {}
 
 export const MESSAGES = {
   name: "Enter the full name.",
-  phone: "Enter a phone number with at least 10 digits.",
+  phone: "Enter a valid phone number, at least 10 digits.",
   email: "Enter a valid email address, or leave it empty.",
   plan: "Choose an active plan.",
   amountEmpty: "Enter the amount paid, or 0.",
@@ -73,27 +73,48 @@ function optionalId(value: unknown): number | null {
   return /^\d+$/.test(text) ? Number(text) : NaN;
 }
 
-function check(input: RegisterInput): Omit<Checked, "amount"> & { amount: number | null | "invalid" } {
-  const name = String(input.name ?? "").trim();
+export function memberName(value: unknown): string {
+  const name = String(value ?? "").trim();
   if (name.length < 2 || name.length > 100) fail(MESSAGES.name);
+  return name;
+}
 
+/** Email is optional; when given it must be valid. Stored in lower case. */
+export function optionalEmail(value: unknown): string | null {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  const parsed = z.email().safeParse(text);
+  if (!parsed.success) fail(MESSAGES.email);
+  return normaliseEmail(parsed.data);
+}
+
+export function emergencyContactOf(value: unknown): string | null {
+  return String(value ?? "").trim().slice(0, 120) || null;
+}
+
+/** Validates the trainer choice: an active Trainer, or none. */
+export async function checkTrainer(db: Tx | typeof prisma, trainerId: number | null): Promise<void> {
+  if (trainerId === null) return;
+  const trainer = await db.user.findUnique({ where: { id: trainerId } });
+  if (!trainer || trainer.role !== "Trainer" || !trainer.isActive) fail(MESSAGES.trainer);
+}
+
+export function trainerIdOf(value: unknown): number | null {
+  const id = optionalId(value);
+  if (Number.isNaN(id)) fail(MESSAGES.trainer);
+  return id;
+}
+
+function check(input: RegisterInput): Omit<Checked, "amount"> & { amount: number | null | "invalid" } {
+  const name = memberName(input.name);
   const phone = memberPhone(input.phone);
-
-  const emailText = String(input.email ?? "").trim();
-  let email: string | null = null;
-  if (emailText) {
-    const parsed = z.email().safeParse(emailText);
-    if (!parsed.success) fail(MESSAGES.email);
-    email = normaliseEmail(parsed.data);
-  }
-
-  const emergencyContact = String(input.emergencyContact ?? "").trim().slice(0, 120) || null;
+  const email = optionalEmail(input.email);
+  const emergencyContact = emergencyContactOf(input.emergencyContact);
 
   const planId = optionalId(input.planId);
   if (planId === null || Number.isNaN(planId)) fail(MESSAGES.plan);
 
-  const trainerId = optionalId(input.trainerId);
-  if (Number.isNaN(trainerId)) fail(MESSAGES.trainer);
+  const trainerId = trainerIdOf(input.trainerId);
 
   const method = input.method;
   if (method !== "CASH" && method !== "BANK_TRANSFER") fail(MESSAGES.method);
@@ -101,15 +122,24 @@ function check(input: RegisterInput): Omit<Checked, "amount"> & { amount: number
   return { name, phone, email, emergencyContact, planId, trainerId, method, amount: parseRupees(input.amount) };
 }
 
-async function whoHasPhone(db: Tx | typeof prisma, phone: string) {
-  return db.user.findUnique({ where: { phone }, include: { member: true } });
+type Owner = { id: number; name: string; role: string; member: { memberCode: string } | null } | null;
+
+/** "NAME (GYM-0001)" for a member, "NAME (Role)" for staff, who have no member code. */
+function ownerTag(owner: NonNullable<Owner>): string {
+  return `${owner.name} (${owner.member ? owner.member.memberCode : owner.role})`;
 }
 
-export async function phoneTakenMessage(db: Tx | typeof prisma, phone: string): Promise<string | null> {
-  const owner = await whoHasPhone(db, phone);
-  if (!owner) return null;
-  const tag = owner.member ? owner.member.memberCode : owner.role;
-  return `This phone number is already used by ${owner.name} (${tag}).`;
+/** Phones are stored as digits only, so spaces, dashes and +92 never make a second copy. */
+export async function phoneTakenMessage(db: Tx | typeof prisma, phone: string, exceptUserId?: number): Promise<string | null> {
+  const owner: Owner = await db.user.findUnique({ where: { phone }, include: { member: true } });
+  if (!owner || owner.id === exceptUserId) return null;
+  return `This phone number is already used by ${ownerTag(owner)}.`;
+}
+
+export async function emailTakenMessage(db: Tx | typeof prisma, email: string, exceptUserId?: number): Promise<string | null> {
+  const owner: Owner = await db.user.findUnique({ where: { email }, include: { member: true } });
+  if (!owner || owner.id === exceptUserId) return null;
+  return `This email is already used by ${ownerTag(owner)}.`;
 }
 
 /**
@@ -135,16 +165,13 @@ export async function registerMember(actorId: number, input: RegisterInput, now 
       if (data.amount > plan.pricePkr) fail(MESSAGES.amountTooHigh);
       const amount = data.amount;
 
-      if (data.trainerId !== null) {
-        const trainer = await tx.user.findUnique({ where: { id: data.trainerId } });
-        if (!trainer || trainer.role !== "Trainer" || !trainer.isActive) fail(MESSAGES.trainer);
-      }
+      await checkTrainer(tx, data.trainerId);
 
       const taken = await phoneTakenMessage(tx, data.phone);
       if (taken) fail(taken);
       if (data.email) {
-        const owner = await tx.user.findUnique({ where: { email: data.email } });
-        if (owner) fail(`This email is already used by ${owner.name}.`);
+        const emailTaken = await emailTakenMessage(tx, data.email);
+        if (emailTaken) fail(emailTaken);
       }
 
       const user = await tx.user.create({
@@ -194,7 +221,8 @@ export async function registerMember(actorId: number, input: RegisterInput, now 
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       const taken = await phoneTakenMessage(prisma, data.phone);
       if (taken) throw new MemberRuleError(taken);
-      throw new MemberRuleError("This email is already in use.");
+      const emailTaken = data.email ? await emailTakenMessage(prisma, data.email) : null;
+      throw new MemberRuleError(emailTaken ?? "This email is already in use.");
     }
     throw e;
   }

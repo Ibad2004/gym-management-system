@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/guard";
 import { MemberRuleError, registerMember, type Registered } from "@/lib/members/register";
 import { assignTrainer, setMemberActive } from "@/lib/members/manage";
+import { issueMemberOneTimePassword, updateMemberDetails } from "@/lib/members/edit";
 import { userIdSchema } from "@/lib/validation";
 
 export type RegisterValues = Record<
@@ -57,6 +59,42 @@ export async function setMemberActiveAction(_prev: MemberActionState, form: Form
     await setMemberActive(memberId(form), active);
     return active ? "Member reactivated." : "Member deactivated. They are logged out at once.";
   });
+}
+
+export type EditValues = Record<"name" | "phone" | "email" | "emergencyContact" | "trainerId", string>;
+export type EditState = { error: string; values: EditValues } | undefined;
+
+const EDIT_FIELDS = ["name", "phone", "email", "emergencyContact", "trainerId"] as const;
+
+export async function updateMemberAction(_prev: EditState, form: FormData): Promise<EditState> {
+  await requireUser("members");
+  const values = Object.fromEntries(EDIT_FIELDS.map((f) => [f, String(form.get(f) ?? "")])) as EditValues;
+  let id: number;
+  try {
+    id = memberId(form);
+    await updateMemberDetails(id, values);
+  } catch (e) {
+    if (e instanceof MemberRuleError) return { error: e.message, values };
+    throw e;
+  }
+  revalidatePath("/members", "layout");
+  redirect(`/members/${id}?saved=1`);
+}
+
+export type OneTimePasswordState =
+  | { name: string; oneTimePassword: string; at: number; error?: undefined }
+  | { error: string; at: number; oneTimePassword?: undefined }
+  | undefined;
+
+export async function newOneTimePasswordAction(_prev: OneTimePasswordState, form: FormData): Promise<OneTimePasswordState> {
+  await requireUser("members");
+  try {
+    const issued = await issueMemberOneTimePassword(memberId(form));
+    return { ...issued, at: Date.now() };
+  } catch (e) {
+    if (e instanceof MemberRuleError) return { error: e.message, at: Date.now() };
+    throw e;
+  }
 }
 
 export async function assignTrainerAction(_prev: MemberActionState, form: FormData): Promise<MemberActionState> {
