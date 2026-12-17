@@ -11,15 +11,28 @@ const ICONS: Record<string, React.ReactNode> = {
   shield: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />,
   list: <path d="M4 6h16M4 10h12M4 14h16M4 18h9" />,
   user: <path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-6 8-6s8 2 8 6" />,
+  users: (
+    <path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-3.6 3.1-6 7-6s7 2.4 7 6M16 3.5a4 4 0 010 7.5M18 15c2.4.6 4 2.6 4 6" />
+  ),
+  userPlus: <path d="M10 11a4 4 0 100-8 4 4 0 000 8zM3 21c0-3.6 3.1-6 7-6 1.4 0 2.7.3 3.8.8M19 14v7M15.5 17.5h7" />,
+  tag: <path d="M3 12V4a1 1 0 011-1h8l9 9-9 9zM7.5 7.5h.01" />,
 };
 
-function isActive(pathname: string, href: string) {
+function matches(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
+
+/** The most specific matching item is active ("/members/new" over "/members"). */
+function activeHref(pathname: string, items: MenuItem[]): string | undefined {
+  return items
+    .filter((i) => matches(pathname, i.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 }
 
 export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: string; role: string } }) {
   const pathname = usePathname();
   const groups = [...new Set(items.map((i) => i.group))];
+  const current = activeHref(pathname, items);
 
   return (
     <aside className="flex w-full flex-col bg-ink px-3.5 py-[22px] md:fixed md:inset-y-0 md:w-[248px]">
@@ -34,7 +47,7 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
               {items
                 .filter((i) => i.group === group)
                 .map((item) => {
-                  const active = isActive(pathname, item.href);
+                  const active = item.href === current;
                   return (
                     <li key={item.href}>
                       <Link

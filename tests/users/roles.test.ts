@@ -42,9 +42,27 @@ describe("role checks", () => {
   });
 
   it("USR-8: the sidebar menu depends on the role", () => {
-    expect(menuFor("Admin").map((i) => i.href)).toEqual(["/", "/staff", "/role-changes", "/account"]);
-    for (const role of ["Receptionist", "Trainer", "Member"] as const) {
+    // Increment 2 menus: front desk for Admin and Receptionist, management for Admin only.
+    expect(menuFor("Admin").map((i) => [i.group, i.href])).toEqual([
+      ["Front desk", "/members"],
+      ["Management", "/plans"],
+      ["Management", "/staff"],
+      ["Management", "/role-changes"],
+      ["Account", "/account"],
+    ]);
+    expect(menuFor("Receptionist").map((i) => [i.group, i.label])).toEqual([
+      ["Front desk", "Members"],
+      ["Front desk", "Register member"],
+      ["Account", "My account"],
+    ]);
+    for (const role of ["Trainer", "Member"] as const) {
       expect(menuFor(role).map((i) => i.href)).toEqual(["/", "/account"]);
+    }
+    for (const role of ["Receptionist", "Trainer", "Member"] as const) {
+      const hrefs = menuFor(role).map((i) => i.href);
+      expect(hrefs).not.toContain("/staff");
+      expect(hrefs).not.toContain("/role-changes");
+      expect(hrefs).not.toContain("/plans");
     }
   });
 

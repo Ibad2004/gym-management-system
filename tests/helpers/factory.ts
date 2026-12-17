@@ -28,7 +28,8 @@ export async function makeUser(
     data: {
       name: opts.name ?? `Person ${counter}`,
       email: opts.email === undefined ? `person${counter}@gym.test` : opts.email,
-      phone: opts.phone === undefined ? null : opts.phone,
+      // Member accounts always have a phone (database rule); staff default to none.
+      phone: opts.phone !== undefined ? opts.phone : opts.role === "Member" ? `0399${String(counter).padStart(7, "0")}` : null,
       role: opts.role ?? "Receptionist",
       passwordHash: await cachedHash(opts.password ?? PASSWORD),
       isActive: opts.isActive ?? true,
