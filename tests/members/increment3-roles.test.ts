@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { canAccess, phoneTabsFor } from "@/lib/auth/permissions";
+import type { Role } from "@/generated/prisma/enums";
+
+const app = join(process.cwd(), "src", "app");
+const read = (file: string) => readFileSync(join(app, file), "utf8");
+
+describe("increment 3 role checks and phone bar", () => {
+  it("FR-USR-7, NFR-SEC-2: every new page and action file checks the right area on the server", () => {
+    for (const [file, area] of [
+      ["(app)/members/[id]/edit/page.tsx", "members"],
+      ["(app)/members/[id]/pay/page.tsx", "members"],
+      ["(app)/members/[id]/renew/page.tsx", "members"],
+      ["(app)/renew/page.tsx", "members"],
+      ["(app)/menu/page.tsx", "dashboard"],
+    ] as const) {
+      expect(read(file), file).toMatch(new RegExp(`await requireUser\\("${area}"\\)`));
+    }
+    // Each payment action checks its own area: recording for the front desk, reversing for the Admin.
+    const payments = read("actions/payments.ts");
+    expect(payments).toMatch(/export async function recordPaymentAction[\s\S]*?await requireUser\("members"\)/);
+    expect(payments).toMatch(/export async function reversePaymentAction[\s\S]*?await requireUser\("reversals"\)/);
+    expect((payments.match(/export async function \w+/g) ?? []).length).toBe(2);
+  });
+
+  it("FR-PAY-3, FR-USR-7: only the Admin may reverse a payment", () => {
+    const roles: Role[] = ["Admin", "Receptionist", "Trainer", "Member"];
+    expect(roles.filter((r) => canAccess(r, "reversals"))).toEqual(["Admin"]);
+  });
+
+  it("NFR-USE-2: the phone bottom bar shows each role its own places", () => {
+    const labels = (role: Role) => phoneTabsFor(role).map((t) => t.label);
+    expect(labels("Admin")).toEqual(["Members", "Register", "Menu"]);
+    expect(labels("Receptionist")).toEqual(["Members", "Register", "Menu"]);
+    expect(labels("Trainer")).toEqual(["My members", "Account"]);
+    expect(labels("Member")).toEqual(["Home", "Account"]);
+    // Every tab leads to a page the role may open.
+    const area = { "/members": "members", "/members/new": "members", "/menu": "dashboard", "/": "dashboard", "/account": "account" } as const;
+    for (const role of ["Admin", "Receptionist", "Trainer", "Member"] as Role[]) {
+      for (const tab of phoneTabsFor(role)) expect(canAccess(role, area[tab.href as keyof typeof area]), `${role} ${tab.href}`).toBe(true);
+    }
+  });
+});
