@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth/guard";
+import { getMemberProfile, listActiveTrainers } from "@/lib/members/queries";
+import { STATUS_TONE, daysLeftInclusive } from "@/lib/members/status";
+import { daysBetween, formatDay, fromDbDate, todayInKarachi } from "@/lib/dates";
+import { formatPkr } from "@/lib/money";
+import { Avatar, Card, PageBody, PageHeader, StatusBadge, cx, formatDateTime, table } from "@/components/ui";
+import { MemberActiveToggle, TrainerPicker } from "@/components/member-actions";
+
+export const metadata = { title: "Member · Gym" };
+
+const METHOD = { CASH: "Cash", BANK_TRANSFER: "Bank transfer" } as const;
+
+function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[13px] font-medium text-muted">{label}</p>
+      <div className="mt-1 text-[15px] break-words">{children}</div>
+    </div>
+  );
+}
+
+export default async function MemberProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireUser("members");
+  const id = Number((await params).id);
+  if (!Number.isInteger(id) || id <= 0) notFound();
+  const today = todayInKarachi();
+  const [profile, trainers] = await Promise.all([getMemberProfile(id, today), listActiveTrainers()]);
+  if (!profile) notFound();
+  const { member, latest, status, paid, dues, payments } = profile;
+
+  let progress = 0;
+  let timeLine = "";
+  if (latest) {
+    const start = fromDbDate(latest.startDate);
+    const end = fromDbDate(latest.endDate);
+    const total = daysBetween(start, end) + 1;
+    progress = Math.min(1, Math.max(0, (daysBetween(start, today) + 1) / total));
+    const left = daysLeftInclusive(latest.endDate, today);
+    timeLine =
+      status === "Inactive"
+        ? "Deactivated by staff"
+        : left > 0
+          ? `${left} ${left === 1 ? "day" : "days"} left`
+          : `Expired ${-left + 1} ${-left + 1 === 1 ? "day" : "days"} ago`;
+  }
+
+  return (
+    <>
+      <PageHeader title={member.user.name} subtitle={`Member ${member.memberCode}`} />
+      <PageBody>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <Link href="/members" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+            Back to members
+          </Link>
+          <MemberActiveToggle memberId={member.id} isActive={member.isActive} name={member.user.name} />
+        </div>
+
+        <div className="grid items-start gap-5 xl:grid-cols-[1fr_1.5fr]">
+          <div className="space-y-5">
+            <Card>
+              <div className="flex items-center gap-4">
+                <Avatar name={member.user.name} size={64} />
+                <div className="min-w-0">
+                  <h2 className="truncate text-[26px] leading-tight font-semibold">{member.user.name}</h2>
+                  <div className="mt-1 flex items-center gap-2">
+                    <StatusBadge tone={STATUS_TONE[status]}>{status}</StatusBadge>
+                    <span className="text-sm text-muted">{member.memberCode}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4">
+                <Labelled label="Phone">
+                  <span className="num">{member.user.phone}</span>
+                </Labelled>
+                <Labelled label="Email">{member.user.email ?? <span className="text-muted">Not given</span>}</Labelled>
+                <Labelled label="Emergency contact">
+                  {member.emergencyContact ?? <span className="text-muted">Not given</span>}
+                </Labelled>
+                <Labelled label="Trainer">
+                  <TrainerPicker memberId={member.id} current={member.trainer} trainers={trainers} />
+                </Labelled>
+              </div>
+            </Card>
+
+            <Card>
+              <p className="text-[13px] font-medium text-muted">Current membership</p>
+              {latest ? (
+                <>
+                  <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-[26px] leading-tight font-semibold">{latest.plan.name}</h3>
+                    <span className="text-sm text-muted">
+                      {formatDay(latest.startDate)} to {formatDay(latest.endDate)}
+                    </span>
+                  </div>
+                  <div
+                    className="mt-4 h-2 overflow-hidden rounded-full bg-line-soft"
+                    role="progressbar"
+                    aria-label="Time used"
+                    aria-valuenow={Math.round(progress * 100)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
+                  </div>
+                  <p className="mt-2 text-sm text-muted">{timeLine}</p>
+                  <div className="mt-4 text-[15px]">
+                    <div className="flex items-center justify-between border-t border-line-soft py-2.5">
+                      <span>Price saved with this membership</span>
+                      <span className="num font-medium">{formatPkr(latest.priceAtPurchase)}</span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-line-soft py-2.5">
+                      <span>Paid</span>
+                      <span className="num font-medium">{formatPkr(paid)}</span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-line-soft py-2.5">
+                      <span>Dues</span>
+                      {dues > 0 ? <StatusBadge tone="warn">{formatPkr(dues)}</StatusBadge> : <StatusBadge tone="neutral">None</StatusBadge>}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-muted">No membership.</p>
+              )}
+            </Card>
+          </div>
+
+          <div className="space-y-5">
+            <Card>
+              <h2 className="mb-2 text-lg font-semibold">Payments</h2>
+              {payments.length === 0 ? (
+                <p className="text-sm text-muted">No payments yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className={cx(table.table, "min-w-[520px] table-fixed")}>
+                    <colgroup>
+                      <col className="w-[22%]" />
+                      <col className="w-[24%]" />
+                      <col className="w-[20%]" />
+                      <col className="w-[20%]" />
+                      <col className="w-[14%]" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        {["Receipt", "Date", "Amount", "Method", "By"].map((h) => (
+                          <th key={h} className={table.th}>
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {payments.map((p) => (
+                        <tr key={p.id} className={table.tr}>
+                          <td className={cx(table.td, "num")}>{p.receiptNo}</td>
+                          <td className={table.td}>{formatDateTime(p.paidAt)}</td>
+                          <td className={cx(table.td, "num")}>{formatPkr(p.amountPkr)}</td>
+                          <td className={table.td}>{METHOD[p.method]}</td>
+                          <td className={cx(table.td, "truncate")}>{p.recorder.name.split(" ")[0]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+            <Card>
+              <h2 className="mb-2 text-lg font-semibold">Attendance</h2>
+              <p className="text-sm text-muted">No visits yet.</p>
+            </Card>
+          </div>
+        </div>
+      </PageBody>
+    </>
+  );
+}
