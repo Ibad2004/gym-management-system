@@ -22,15 +22,15 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
   const groups = [...new Set(items.map((i) => i.group))];
 
   return (
-    <aside className="flex w-full flex-col bg-ink text-white md:fixed md:inset-y-0 md:w-60">
-      <div className="px-6 pt-6 pb-4">
-        <Logo light />
+    <aside className="flex w-full flex-col bg-ink px-3.5 py-[22px] md:fixed md:inset-y-0 md:w-[248px]">
+      <div className="mb-[22px] ml-3">
+        <Logo light size={22} />
       </div>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
+      <nav aria-label="Main" className="flex-1 overflow-y-auto">
         {groups.map((group) => (
-          <div key={group} className="mb-3">
-            <p className="px-3 pt-3 pb-2 text-xs font-medium text-white/50">{group}</p>
-            <ul className="space-y-1">
+          <div key={group}>
+            <p className="mx-3 mt-3.5 mb-1.5 text-xs text-side-muted">{group}</p>
+            <ul className="space-y-0.5">
               {items
                 .filter((i) => i.group === group)
                 .map((item) => {
@@ -41,16 +41,16 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={
-                          "flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition " +
-                          (active ? "bg-volt font-medium text-ink" : "text-white/85 hover:bg-ink-soft")
+                          "flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors " +
+                          (active ? "bg-ink-soft text-white" : "text-side-text hover:bg-ink-hover hover:text-white")
                         }
                       >
                         <svg
                           viewBox="0 0 24 24"
-                          className="h-5 w-5"
+                          className={"h-5 w-5 " + (active ? "text-volt" : "")}
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="1.6"
+                          strokeWidth="1.7"
                           strokeLinejoin="round"
                           strokeLinecap="round"
                           aria-hidden
@@ -66,16 +66,16 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
           </div>
         ))}
       </nav>
-      <div className="flex items-center gap-3 border-t border-white/10 px-5 py-4">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-soft text-xs font-semibold">
+      <div className="mt-4 flex items-center gap-3 border-t border-ink-soft px-2 pt-3.5">
+        <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-ink-soft text-[13px] font-medium text-white">
           {initials(user.name)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{user.name}</p>
-          <p className="text-xs text-white/60">{user.role}</p>
+          <p className="truncate text-sm text-white">{user.name}</p>
+          <p className="text-[12.5px] text-side-muted">{user.role}</p>
         </div>
         <form action={logoutAction}>
-          <button className="h-11 px-1 text-sm text-white/85 underline underline-offset-4 hover:text-white">
+          <button className="text-[13px] text-side-text underline underline-offset-4 hover:text-white">
             Log out
           </button>
         </form>

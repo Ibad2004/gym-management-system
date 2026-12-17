@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/guard";
 import { menuFor } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageBody, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Dashboard · Gym" };
 
@@ -21,30 +21,36 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Hello, ${user.name.split(" ")[0]}`} subtitle={`Signed in as ${user.role}.`} />
-      {stats.length > 0 && (
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          {stats.map((s) => (
-            <Card key={s.label}>
-              <p className="text-sm text-muted">{s.label}</p>
-              <p className="num mt-1 text-3xl font-semibold">{s.value}</p>
-            </Card>
-          ))}
-        </div>
-      )}
-      <Card>
-        <h2 className="text-lg font-semibold">Go to</h2>
-        <ul className="mt-3 divide-y divide-line">
-          {links.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} className="flex h-11 items-center justify-between hover:underline">
-                {item.label}
-                <span aria-hidden>→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <PageHeader title="Dashboard" subtitle="Welcome back" />
+      <PageBody className="space-y-5">
+        <Card>
+          <h2 className="text-lg font-semibold">Hello, {user.name.split(" ")[0]}</h2>
+          <p className="mt-1 text-sm text-muted">Signed in as {user.role}.</p>
+        </Card>
+        {stats.length > 0 && (
+          <div className="grid gap-5 sm:grid-cols-3">
+            {stats.map((s) => (
+              <Card key={s.label}>
+                <p className="text-[13px] font-medium text-muted">{s.label}</p>
+                <p className="num mt-1 text-3xl font-semibold">{s.value}</p>
+              </Card>
+            ))}
+          </div>
+        )}
+        <Card>
+          <h2 className="text-lg font-semibold">Go to</h2>
+          <ul className="mt-2">
+            {links.map((item) => (
+              <li key={item.href} className="border-b border-line-soft last:border-0">
+                <Link href={item.href} className="flex h-11 items-center justify-between text-[15px] hover:underline">
+                  {item.label}
+                  <span aria-hidden>→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </PageBody>
     </>
   );
 }
