@@ -56,7 +56,7 @@ export default async function MembersPage({
     <>
       <PageHeader title="Members" subtitle="Search by name, phone or member ID" />
       <PageBody>
-        <Card className="p-0">
+        <Card flush>
           <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4">
             <form action="/members" method="get" role="search" className="w-full sm:w-[340px]">
               {filter !== "all" && <input type="hidden" name="filter" value={filter} />}

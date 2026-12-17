@@ -66,8 +66,8 @@ export function Select({ className, compact = false, ...props }: ComponentProps<
   return <select {...props} className={cx(CONTROL, "pr-8", compact ? "h-9 text-sm" : "h-11 text-[15px]", className)} />;
 }
 
-export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div {...props} className={cx("rounded-[14px] border border-line bg-white p-5", className)} />;
+export function Card({ className, flush = false, ...props }: ComponentProps<"div"> & { flush?: boolean }) {
+  return <div {...props} className={cx("rounded-[14px] border border-line bg-white", !flush && "p-5", className)} />;
 }
 
 export type Tone = "ok" | "bad" | "warn" | "neutral";
