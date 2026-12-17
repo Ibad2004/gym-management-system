@@ -16,7 +16,7 @@ import { Alert, Button, Field, Input } from "./ui";
 function Submit({ children, full = true }: { children: React.ReactNode; full?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button variant="primary" type="submit" className={full ? "w-full" : undefined} disabled={pending}>
+    <Button variant="primary" type="submit" className={full ? "mt-2 w-full" : "mt-2"} disabled={pending}>
       {pending ? "Please wait…" : children}
     </Button>
   );

@@ -1,28 +1,66 @@
 import { Logo } from "@/components/ui";
 
+const ICON = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+const FEATURES = [
+  {
+    text: "QR check-in at the door",
+    // Scanner frame corners with a scan line.
+    icon: <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10" />,
+  },
+  {
+    text: "Payments and dues in one place",
+    // Receipt with a zigzag bottom edge and lines.
+    icon: <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21zM9 8h6M9 12h6M9 16h3" />,
+  },
+  {
+    text: "Each person sees only what their role allows",
+    // Shield with a check mark.
+    icon: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5" />,
+  },
+];
+
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen">
-      <aside className="hidden w-[600px] shrink-0 flex-col justify-between bg-ink p-16 lg:flex">
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <aside className="hidden flex-col justify-between bg-ink px-16 py-14 lg:flex">
         <Logo light />
         <div>
-          <p className="font-display text-[54px] leading-[1.05] font-semibold text-white">
+          <p className="font-display text-[clamp(44px,4.2vw,64px)] leading-[1.05] font-semibold text-white">
             Know who is in.
             <br />
             Know who owes.
           </p>
-          <p className="mt-[22px] max-w-[400px] text-[17px] leading-[1.6] text-side-text">
+          <p className="mt-[22px] max-w-[420px] text-[17px] leading-[1.6] text-side-text">
             Members, payments and check-ins for the front desk, trainers and the owner.
           </p>
+          <ul className="mt-[34px] flex flex-col gap-3.5 text-[15px] text-side-text">
+            {FEATURES.map((f) => (
+              <li key={f.text} className="flex items-center gap-3">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-volt" {...ICON} aria-hidden>
+                  {f.icon}
+                </svg>
+                {f.text}
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="text-[13px] text-side-muted">No public sign-up. The gym creates every account.</p>
+        <p className="text-[13px] leading-normal text-side-muted">
+          No public sign-up. The gym creates every account.
+        </p>
       </aside>
-      <main className="flex flex-1 items-center justify-center bg-page px-5 py-10">
-        <div className="w-full max-w-[420px]">
-          <div className="mb-10 lg:hidden">
+      <main className="flex items-center justify-center bg-page px-5 py-10 lg:p-6">
+        <div className="w-full max-w-[460px]">
+          <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          {children}
+          <div className="rounded-2xl border border-line bg-white p-9">{children}</div>
         </div>
       </main>
     </div>
