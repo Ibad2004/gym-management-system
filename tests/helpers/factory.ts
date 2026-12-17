@@ -40,3 +40,18 @@ export async function makeUser(
 export function minutesFrom(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60_000);
 }
+
+export async function makePlan(opts: { name?: string; days?: number; price?: number; isActive?: boolean } = {}) {
+  counter += 1;
+  return prisma.plan.create({
+    data: {
+      name: opts.name ?? `Plan ${counter}`,
+      durationDays: opts.days ?? 30,
+      pricePkr: opts.price ?? 3000,
+      isActive: opts.isActive ?? true,
+    },
+  });
+}
+
+/** 17 Dec 2026, 15:00 in Karachi. */
+export const NOW = new Date("2026-12-17T10:00:00Z");
