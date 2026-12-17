@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/actions/auth";
 import { initials, Logo } from "./ui";
-import type { MenuItem } from "@/lib/auth/permissions";
+import type { MenuItem, PhoneTab } from "@/lib/auth/permissions";
 
 const ICONS: Record<string, React.ReactNode> = {
   grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
@@ -16,6 +16,7 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
   userPlus: <path d="M10 11a4 4 0 100-8 4 4 0 000 8zM3 21c0-3.6 3.1-6 7-6 1.4 0 2.7.3 3.8.8M19 14v7M15.5 17.5h7" />,
   tag: <path d="M3 12V4a1 1 0 011-1h8l9 9-9 9zM7.5 7.5h.01" />,
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   refresh: <path d="M20 11a8 8 0 00-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.6 4.5L20 16M20 20v-4h-4" />,
 };
 
@@ -24,7 +25,7 @@ function matches(pathname: string, href: string) {
 }
 
 /** The most specific matching item is active ("/members/new" over "/members"). */
-function activeHref(pathname: string, items: MenuItem[]): string | undefined {
+function activeHref(pathname: string, items: { href: string }[]): string | undefined {
   return items
     .filter((i) => matches(pathname, i.href))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
@@ -36,7 +37,7 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
   const current = activeHref(pathname, items);
 
   return (
-    <aside className="flex w-full flex-col bg-ink px-3.5 py-[22px] md:fixed md:inset-y-0 md:w-[248px]">
+    <aside className="hidden w-full flex-col bg-ink px-3.5 py-[22px] md:fixed md:inset-y-0 md:flex md:w-[248px]">
       <div className="mb-[22px] ml-3">
         <Logo light size={22} />
       </div>
@@ -95,5 +96,59 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
         </form>
       </div>
     </aside>
+  );
+}
+
+function Icon({ name, className }: { name: string; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      {ICONS[name]}
+    </svg>
+  );
+}
+
+/** Below 768px: a dark top bar with the role, and a dark bottom bar with the main places. */
+export function PhoneBars({ tabs, role }: { tabs: PhoneTab[]; role: string }) {
+  const pathname = usePathname();
+  // Pages reached from the Menu page (Plans, Staff, My account …) keep Menu lit.
+  const current = activeHref(pathname, tabs) ?? tabs.find((t) => t.href === "/menu")?.href;
+  return (
+    <>
+      <div className="fixed inset-x-0 top-0 z-30 flex h-[52px] items-center justify-end bg-ink px-4 md:hidden">
+        <span className="rounded-full bg-ink-soft px-2.5 py-1 text-xs text-side-text">{role}</span>
+      </div>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-30 grid bg-ink pb-[env(safe-area-inset-bottom)] md:hidden"
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+      >
+        {tabs.map((t) => {
+          const active = t.href === current;
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              aria-current={active ? "page" : undefined}
+              className={
+                "flex h-[52px] flex-col items-center justify-center gap-0.5 text-xs " +
+                (active ? "text-volt" : "text-tab-muted hover:text-white")
+              }
+            >
+              <Icon name={t.icon} className="h-[22px] w-[22px]" />
+              {t.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

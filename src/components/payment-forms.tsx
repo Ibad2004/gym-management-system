@@ -109,7 +109,7 @@ export function RecordPayment({
 }) {
   const [state, action] = useActionState(recordPaymentAction, undefined);
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
       <Card className="no-print">
         {/* Re-created after each result: with the sent values after an error, with the new dues after a save. */}
         <PaymentFields

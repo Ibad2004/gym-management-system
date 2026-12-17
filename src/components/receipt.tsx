@@ -11,7 +11,7 @@ export function Row({ label, children, className }: { label: ReactNode; children
   return (
     <div className={cx("flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-[15px]", className)}>
       <span className="min-w-0">{label}</span>
-      <span className="shrink-0 text-right">{children}</span>
+      <span className="shrink-0 text-right whitespace-nowrap">{children}</span>
     </div>
   );
 }

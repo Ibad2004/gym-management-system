@@ -10,7 +10,7 @@ import { Toast } from "./toast";
 function Submit({ children }: { children: React.ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="ghost" disabled={pending}>
+    <Button type="submit" variant="ghost" disabled={pending} className="max-md:w-full">
       {pending ? "Saving…" : children}
     </Button>
   );
@@ -27,7 +27,7 @@ export function MemberActiveToggle({ memberId, isActive, name }: { memberId: num
             e.preventDefault();
           }
         }}
-        className="flex items-center gap-3"
+        className="flex items-center gap-3 max-md:flex-col max-md:items-stretch"
       >
         {state?.error && (
           <span className="text-sm text-bad-fg" role="alert">

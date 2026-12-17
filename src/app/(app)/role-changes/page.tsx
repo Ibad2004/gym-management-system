@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
-import { Card, PageBody, PageHeader, PersonCell, formatDateTime, table } from "@/components/ui";
+import { Card, PageBody, PageHeader, PersonCell, StackCard, StackList, formatDateTime, table } from "@/components/ui";
 
 export const metadata = { title: "Role changes · Gym" };
 
@@ -19,11 +19,23 @@ export default async function RoleChangesPage() {
     <>
       <PageHeader title="Role changes" subtitle="Every change is recorded and cannot be edited" />
       <PageBody>
-        <Card>
+        <Card className="max-md:border-0 max-md:bg-transparent max-md:p-0">
           {changes.length === 0 ? (
             <p className="text-sm text-muted">No role has been changed yet.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <StackList>
+              {changes.map((c) => (
+                <StackCard
+                  key={c.id}
+                  title={c.user.name}
+                  chip={<span className="text-sm font-medium">{c.newRole}</span>}
+                  detail={`From ${c.oldRole} · changed by ${c.actor.name}`}
+                  left={<span className="num text-muted">{formatDateTime(c.changedAt)}</span>}
+                />
+              ))}
+            </StackList>
+            <div className="hidden overflow-x-auto md:block">
               <table className={table.table + " min-w-[680px]"}>
                 <thead>
                   <tr>
@@ -49,6 +61,7 @@ export default async function RoleChangesPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </Card>
       </PageBody>

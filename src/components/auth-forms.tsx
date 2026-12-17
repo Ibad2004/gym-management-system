@@ -22,7 +22,7 @@ function Submit({ children, large = true }: { children: React.ReactNode; large?:
       variant="primary"
       type="submit"
       size={large ? "lg" : "md"}
-      className={large ? "mt-2 w-full" : "mt-2"}
+      className={large ? "mt-2 w-full" : "mt-2 max-md:w-full"}
       disabled={pending}
     >
       {pending ? "Please wait…" : children}

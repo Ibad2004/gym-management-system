@@ -126,7 +126,7 @@ export function RenewMember(props: {
   );
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
       <Card className="no-print">
         {/* Re-created after each result, with the values sent or the new end date. */}
         <RenewForm key={state ? JSON.stringify(state.values ?? renewed?.end) + (state.error ?? "") : "first"} {...props} state={state} action={action} />

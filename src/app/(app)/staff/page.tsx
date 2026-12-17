@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
-import { Card, PageBody, PageHeader, PersonCell, StatusBadge, table, type Tone } from "@/components/ui";
+import { Card, PageBody, PageHeader, PersonCell, StackCard, StackList, StatusBadge, table, type Tone } from "@/components/ui";
 import { CreateStaffPanel, StaffActions } from "@/components/staff-forms";
 
 export const metadata = { title: "Staff and roles · Gym" };
@@ -24,11 +24,33 @@ export default async function StaffPage() {
     <>
       <PageHeader title="Staff and roles" subtitle="Only the Admin creates accounts and changes roles" />
       <PageBody className="grid items-start gap-5 xl:grid-cols-[1.7fr_1fr]">
-        <Card className="min-w-0">
+        <Card className="min-w-0 max-md:border-0 max-md:bg-transparent max-md:p-0">
           <p className="mb-2 text-sm text-muted">
             Only the Admin creates accounts and changes roles. The last Admin can never be removed.
           </p>
-          <div className="overflow-x-auto">
+          <StackList>
+            {staff.map((u) => {
+              const s = status(u);
+              return (
+                <StackCard
+                  key={u.id}
+                  title={
+                    <>
+                      {u.name}
+                      {u.id === me.id && <span className="ml-1.5 font-normal text-muted">(you)</span>}
+                    </>
+                  }
+                  chip={<StatusBadge tone={s.tone}>{s.label}</StatusBadge>}
+                  detail={`${u.role} · ${u.email ?? u.phone ?? ""}`}
+                >
+                  <div className="mt-3">
+                    <StaffActions userId={u.id} role={u.role} isActive={u.isActive} name={u.name} />
+                  </div>
+                </StackCard>
+              );
+            })}
+          </StackList>
+          <div className="hidden overflow-x-auto md:block">
             <table className={table.table + " min-w-[560px]"}>
               <thead>
                 <tr>

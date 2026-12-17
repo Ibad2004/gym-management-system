@@ -44,6 +44,29 @@ export function menuFor(role: Role): MenuItem[] {
   return MENUS[role].filter((item) => canAccess(role, item.area));
 }
 
+export type PhoneTab = { href: string; label: string; icon: string };
+
+/** Bottom bar below 768px. Check-in joins the front desk tabs in Increment 4. */
+export function phoneTabsFor(role: Role): PhoneTab[] {
+  if (role === "Admin" || role === "Receptionist") {
+    return [
+      { href: "/members", label: "Members", icon: "users" },
+      { href: "/members/new", label: "Register", icon: "userPlus" },
+      { href: "/menu", label: "Menu", icon: "menu" },
+    ];
+  }
+  if (role === "Trainer") {
+    return [
+      { href: "/", label: "My members", icon: "users" },
+      { href: "/account", label: "Account", icon: "user" },
+    ];
+  }
+  return [
+    { href: "/", label: "Home", icon: "grid" },
+    { href: "/account", label: "Account", icon: "user" },
+  ];
+}
+
 /** Where each role lands after login. */
 export function homeFor(role: Role): string {
   return role === "Admin" || role === "Receptionist" ? "/members" : "/";

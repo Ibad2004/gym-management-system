@@ -11,7 +11,7 @@ import {
 import { STATUS_TONE } from "@/lib/members/status";
 import { daysBetween, formatDay, fromDbDate, todayInKarachi } from "@/lib/dates";
 import { formatPkr } from "@/lib/money";
-import { Avatar, Card, PageBody, PageHeader, StatusBadge, cx, pillClass, table } from "@/components/ui";
+import { Avatar, Card, PageBody, PageHeader, StackCard, StackList, StatusBadge, cx, pillClass, table } from "@/components/ui";
 
 export type MembersListParams = { q?: string; filter?: string; page?: string; days?: string };
 
@@ -38,6 +38,14 @@ function hrefFor(base: string, params: ListLink) {
   if (params.page && params.page > 1) sp.set("page", String(params.page));
   const s = sp.toString();
   return s ? `${base}?${s}` : base;
+}
+
+function DuesCell({ dues }: { dues: number }) {
+  return dues > 0 ? (
+    <StatusBadge tone="warn">{formatPkr(dues)}</StatusBadge>
+  ) : (
+    <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[13px] font-medium text-muted">None</span>
+  );
 }
 
 function EndsCell({ row, today }: { row: MemberRow; today: string }) {
@@ -74,8 +82,8 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
         <PageHeader title="Members" subtitle="Search by name, phone or member ID" />
       )}
       <PageBody>
-        <Card flush>
-          <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4">
+        <Card flush className="max-md:border-0 max-md:bg-transparent">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4 max-md:border-0 max-md:px-0 max-md:pt-1">
             <form action={base} method="get" role="search" className="w-full sm:w-[340px]">
               {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
               {filter === "ending" && days !== 14 && <input type="hidden" name="days" value={days} />}
@@ -84,7 +92,7 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
                 defaultValue={q}
                 placeholder="Search name, phone or member ID"
                 aria-label="Search members"
-                className="h-11 w-full rounded-[10px] border border-field bg-white px-3.5 text-[15px] placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink"
+                className="h-11 w-full rounded-[10px] border border-field bg-white px-3.5 text-[15px] max-md:h-12 placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink"
               />
             </form>
             <nav aria-label="Filter members" className="flex flex-wrap gap-2">
@@ -103,7 +111,7 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
             {mode === "members" && (
               <Link
                 href="/members/new"
-                className="inline-flex h-11 items-center rounded-[10px] border border-volt bg-volt px-5 text-[15px] font-medium text-ink hover:border-volt-hover hover:bg-volt-hover"
+                className="inline-flex h-11 items-center justify-center rounded-[10px] border border-volt bg-volt px-5 text-[15px] font-medium text-ink hover:border-volt-hover hover:bg-volt-hover max-md:w-full"
               >
                 Register member
               </Link>
@@ -111,7 +119,7 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
           </div>
 
           {filter === "ending" && (
-            <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-5 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-5 py-3 max-md:border-0 max-md:px-0 max-md:pt-0">
               <span className="mr-1 text-sm text-muted">Memberships ending within</span>
               {ENDING_DAYS.map((d) => (
                 <Link
@@ -129,7 +137,24 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
           {list.rows.length === 0 ? (
             <p className="px-5 py-12 text-center text-muted">No member matches that search.</p>
           ) : (
-            <div className="overflow-x-auto px-5">
+            <>
+            <StackList>
+              {list.rows.map((row) => (
+                <StackCard
+                  key={row.id}
+                  title={
+                    <Link href={rowHref(row.id)} className="hover:underline">
+                      {row.name}
+                    </Link>
+                  }
+                  chip={<StatusBadge tone={STATUS_TONE[row.status]}>{row.status}</StatusBadge>}
+                  detail={`${row.code} · ${row.planName ?? "No plan"}`}
+                  left={<EndsCell row={row} today={today} />}
+                  right={<DuesCell dues={row.dues} />}
+                />
+              ))}
+            </StackList>
+            <div className="hidden overflow-x-auto px-5 md:block">
               <table className={cx(table.table, "min-w-[860px] table-fixed")}>
                 <colgroup>
                   <col className="w-[28%]" />
@@ -171,22 +196,17 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
                         <StatusBadge tone={STATUS_TONE[row.status]}>{row.status}</StatusBadge>
                       </td>
                       <td className={table.td}>
-                        {row.dues > 0 ? (
-                          <StatusBadge tone="warn">{formatPkr(row.dues)}</StatusBadge>
-                        ) : (
-                          <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[13px] font-medium text-muted">
-                            None
-                          </span>
-                        )}
+                        <DuesCell dues={row.dues} />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[13.5px] text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[13.5px] text-muted max-md:px-0">
             <span>
               Showing {list.rows.length} of {list.total} {list.total === 1 ? "member" : "members"}
             </span>

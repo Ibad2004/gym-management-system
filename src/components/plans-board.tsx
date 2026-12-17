@@ -43,7 +43,7 @@ function AddPlanForm({ onDone, onCancel }: { onDone: Notify; onCancel: () => voi
   return (
     <Card className="mb-4">
       <form action={action}>
-        <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr]">
           <Field label="Name">
             <Input name="name" required maxLength={60} placeholder="Monthly" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
@@ -55,7 +55,7 @@ function AddPlanForm({ onDone, onCancel }: { onDone: Notify; onCancel: () => voi
           </Field>
         </div>
         {state?.error && <Alert tone="bad">{state.error}</Alert>}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex gap-2 max-md:flex-col">
           <SaveButton>Save plan</SaveButton>
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancel
@@ -154,7 +154,7 @@ export function PlansBoard({ plans }: { plans: PlanCard[] }) {
           A price change applies to later purchases only. Old memberships keep their saved price.
         </p>
         {!adding && (
-          <Button variant="primary" onClick={() => setAdding(true)}>
+          <Button variant="primary" onClick={() => setAdding(true)} className="max-md:w-full">
             Add plan
           </Button>
         )}

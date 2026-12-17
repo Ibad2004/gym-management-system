@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth/guard";
-import { Card, PageBody, PageHeader } from "@/components/ui";
+import { Button, Card, PageBody, PageHeader } from "@/components/ui";
+import { logoutAction } from "@/app/actions/auth";
 import { ChangePasswordForm } from "@/components/auth-forms";
 
 export const metadata = { title: "My account · Gym" };
@@ -14,6 +15,12 @@ export default async function AccountPage() {
           <h2 className="mb-4 text-lg font-semibold">Change password</h2>
           <ChangePasswordForm />
         </Card>
+        {/* On a phone the sidebar is hidden; roles without a Menu tab log out here. */}
+        <form action={logoutAction} className="mt-5 md:hidden">
+          <Button type="submit" variant="ghost" className="w-full">
+            Log out
+          </Button>
+        </form>
       </PageBody>
     </>
   );

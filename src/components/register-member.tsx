@@ -15,7 +15,7 @@ type TrainerOption = { id: number; name: string };
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <Button variant="primary" type="submit" disabled={pending} className="mt-2">
+    <Button variant="primary" type="submit" disabled={pending} className="mt-2 max-md:w-full">
       {pending ? "Saving…" : "Register and record payment"}
     </Button>
   );
@@ -75,7 +75,7 @@ function RegisterForm({
   return (
     <form action={action}>
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label="Full name">
             <Input name="name" required defaultValue={values?.name} placeholder="Zainab Ali" autoComplete="off" />
           </Field>
@@ -83,7 +83,7 @@ function RegisterForm({
             <Input name="phone" required defaultValue={values?.phone} placeholder="0311 2223334" inputMode="tel" autoComplete="off" />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label="Email (optional)">
             <Input name="email" type="email" defaultValue={values?.email} placeholder="Leave empty if none" autoComplete="off" />
           </Field>
@@ -117,7 +117,7 @@ function RegisterForm({
             options={[{ value: "none", label: "None" }, ...trainers.map((t) => ({ value: String(t.id), label: t.name }))]}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label="First payment (PKR)">
             <Input name="amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
           </Field>
@@ -143,7 +143,7 @@ function RegisterForm({
 
 function RegisteredView({ r, onAnother }: { r: Registered; onAnother: () => void }) {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
       <Card>
         <StatusBadge tone="ok">Member registered</StatusBadge>
         <h2 className="mt-3 text-[30px] leading-tight font-semibold">{r.name}</h2>
@@ -160,13 +160,13 @@ function RegisteredView({ r, onAnother }: { r: Registered; onAnother: () => void
             {r.dues > 0 ? <StatusBadge tone="warn">{formatPkr(r.dues)}</StatusBadge> : <StatusBadge tone="neutral">None</StatusBadge>}
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2 max-md:flex-col">
           <Button type="button" onClick={onAnother}>
             Register another
           </Button>
           <Link
             href={`/members/${r.memberId}`}
-            className="inline-flex h-11 items-center rounded-[10px] border border-ghost bg-white px-5 text-[15px] font-medium hover:bg-btn-hover"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-ghost bg-white px-5 text-[15px] font-medium hover:bg-btn-hover"
           >
             Open profile
           </Link>
@@ -198,7 +198,7 @@ export function RegisterMember({ plans, trainers }: { plans: PlanOption[]; train
   // A new key after each result re-creates the form with the values that were sent.
   const showError = state?.error && dismissed !== state;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
       <Card>
         <RegisterForm
           key={state?.error ? JSON.stringify(state.values) + state.error : String(dismissed === CLOSED)}

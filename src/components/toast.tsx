@@ -22,7 +22,7 @@ export function Toast({ message, at }: { message?: string; at?: number }) {
   return (
     <div
       role="status"
-      className="fixed right-6 bottom-6 z-50 max-w-sm rounded-[10px] bg-ink px-4 py-3 text-sm text-white shadow-lg"
+      className="fixed right-6 bottom-6 z-50 max-md:right-4 max-md:bottom-[68px] max-md:left-4 max-w-sm rounded-[10px] bg-ink px-4 py-3 text-sm text-white shadow-lg"
     >
       {message}
     </div>

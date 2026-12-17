@@ -83,7 +83,7 @@ export function EditMember({
   const [state, action] = useActionState(updateMemberAction, undefined);
   const values = state?.values ?? initial;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
       <Card>
         {/* A new key after a refused save re-creates the form with what was sent. */}
         <EditForm

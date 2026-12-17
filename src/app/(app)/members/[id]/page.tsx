@@ -5,7 +5,19 @@ import { getMemberProfile, listActiveTrainers } from "@/lib/members/queries";
 import { STATUS_TONE, daysLeftInclusive } from "@/lib/members/status";
 import { daysBetween, formatDay, fromDbDate, todayInKarachi } from "@/lib/dates";
 import { formatPkr } from "@/lib/money";
-import { Avatar, Card, PageBody, PageHeader, StatusBadge, buttonClass, cx, formatDateTime, table } from "@/components/ui";
+import {
+  Avatar,
+  Card,
+  PageBody,
+  PageHeader,
+  StackCard,
+  StackList,
+  StatusBadge,
+  buttonClass,
+  cx,
+  formatDateTime,
+  table,
+} from "@/components/ui";
 import { ProfileActions, TrainerPicker } from "@/components/member-actions";
 import { PrintButton, ReceiptView } from "@/components/receipt";
 import { ReverseForm } from "@/components/payment-forms";
@@ -154,11 +166,11 @@ export default async function MemberProfilePage({
                   <div className="mt-4 text-[15px]">
                     <div className="flex items-center justify-between border-t border-line-soft py-2.5">
                       <span>Price saved with this membership</span>
-                      <span className="num font-medium">{formatPkr(latest.priceAtPurchase)}</span>
+                      <span className="num font-medium whitespace-nowrap">{formatPkr(latest.priceAtPurchase)}</span>
                     </div>
                     <div className="flex items-center justify-between border-t border-line-soft py-2.5">
                       <span>Paid</span>
-                      <span className="num font-medium">{formatPkr(paid)}</span>
+                      <span className="num font-medium whitespace-nowrap">{formatPkr(paid)}</span>
                     </div>
                     <div className="flex items-center justify-between border-t border-line-soft py-2.5">
                       <span>Dues</span>
@@ -173,12 +185,35 @@ export default async function MemberProfilePage({
           </div>
 
           <div className="space-y-5">
-            <Card>
+            <Card className="max-md:border-0 max-md:bg-transparent max-md:p-0">
               <h2 className="mb-2 text-lg font-semibold">Payments</h2>
               {payments.length === 0 ? (
                 <p className="text-sm text-muted">No payments yet.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                <StackList>
+                  {payments.map((p) => (
+                    <StackCard
+                      key={p.id}
+                      title={<span className="num">{p.receiptNo}</span>}
+                      chip={<span className={cx("num font-medium", p.amountPkr < 0 && "text-bad-fg")}>{formatPkr(p.amountPkr)}</span>}
+                      detail={`${formatDateTime(p.paidAt)} · ${METHOD[p.method]} · ${p.recorder.name.split(" ")[0]}`}
+                      left={
+                        <span className="flex gap-4">
+                          <Link href={`${profileHref}?receipt=${p.id}`} className="underline underline-offset-4">
+                            Receipt
+                          </Link>
+                          {canReverse(p) && (
+                            <Link href={`${profileHref}?reverse=${p.id}`} className="text-bad-fg underline underline-offset-4">
+                              Reverse
+                            </Link>
+                          )}
+                        </span>
+                      }
+                    />
+                  ))}
+                </StackList>
+                <div className="hidden overflow-x-auto md:block">
                   <table className={cx(table.table, "min-w-[520px] table-fixed")}>
                     <colgroup>
                       <col className="w-[20%]" />
@@ -225,6 +260,7 @@ export default async function MemberProfilePage({
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </Card>
             <Card>

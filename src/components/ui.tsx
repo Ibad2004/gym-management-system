@@ -131,19 +131,66 @@ export function formatToday(d = new Date()): string {
   return TODAY.format(d).replace(",", "");
 }
 
-/** Top bar of a signed-in page: title and sub line on the left, today's date on the right. */
+/**
+ * Top bar of a signed-in page: title and sub line on the left, today's date on the right.
+ * Below 768px the title moves into the dark phone top bar drawn by the app layout.
+ */
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <header className="mx-auto flex min-h-[84px] w-full max-w-[1600px] items-center justify-between gap-4 px-5 py-4 md:px-9">
-      <div>
-        <h1 className="text-[30px] leading-tight font-semibold">{title}</h1>
+    <header className="mx-auto flex min-h-[84px] w-full max-w-[1600px] items-center justify-between gap-4 px-5 py-4 max-md:min-h-0 max-md:pt-3 max-md:pb-1 md:px-9">
+      <div className="min-w-0">
+        <h1 className="text-[30px] leading-tight font-semibold max-md:fixed max-md:top-0 max-md:left-4 max-md:z-40 max-md:max-w-[calc(100vw-140px)] max-md:truncate max-md:text-[17px] max-md:leading-[52px] max-md:text-white">
+          {title}
+        </h1>
         {subtitle && <p className="mt-[3px] text-sm text-muted">{subtitle}</p>}
       </div>
-      <span className="hidden shrink-0 rounded-full bg-neutral-bg px-3.5 py-[7px] text-[13.5px] text-muted sm:inline-block">
+      <span className="hidden shrink-0 rounded-full bg-neutral-bg px-3.5 py-[7px] text-[13.5px] text-muted md:inline-block">
         {formatToday()}
       </span>
     </header>
   );
+}
+
+/**
+ * Phone view of a table row (below 768px): title with a chip on the right, a detail line,
+ * then a bottom line with text on the left and a chip on the right.
+ */
+export function StackCard({
+  title,
+  chip,
+  detail,
+  left,
+  right,
+  children,
+}: {
+  title: ReactNode;
+  chip?: ReactNode;
+  detail?: ReactNode;
+  left?: ReactNode;
+  right?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="rounded-[12px] border border-line bg-white p-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 text-base font-medium break-words">{title}</div>
+        {chip && <div className="shrink-0">{chip}</div>}
+      </div>
+      {detail && <div className="mt-0.5 text-[13px] break-words text-muted">{detail}</div>}
+      {(left || right) && (
+        <div className="mt-2.5 flex items-center justify-between gap-3 text-sm">
+          <div className="min-w-0">{left}</div>
+          {right && <div className="shrink-0">{right}</div>}
+        </div>
+      )}
+      {children}
+    </li>
+  );
+}
+
+/** List of StackCards, shown only below 768px. */
+export function StackList({ children, className }: { children: ReactNode; className?: string }) {
+  return <ul className={cx("space-y-2.5 md:hidden", className)}>{children}</ul>;
 }
 
 export function PageBody({ className, ...props }: ComponentProps<"div">) {
