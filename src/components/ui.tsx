@@ -55,11 +55,19 @@ export function Field({
 }
 
 const CONTROL =
-  "w-full rounded-[10px] border border-field bg-white px-3.5 text-ink placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink";
-const CONTROL_SIZE = { md: "h-11 text-[15px]", lg: "h-[52px] text-base" };
+  "w-full rounded-[10px] border border-field bg-white pl-3.5 text-ink placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink";
+const CONTROL_SIZE = { md: "h-11 text-[15px]", lg: "h-[52px] text-base", xl: "h-12 text-[15px]" };
 
-export function Input({ className, inputSize = "md", ...props }: ComponentProps<"input"> & { inputSize?: "md" | "lg" }) {
-  return <input {...props} className={cx(CONTROL, CONTROL_SIZE[inputSize], className)} />;
+export function Input({
+  className,
+  inputSize = "md",
+  endSpace = false,
+  ...props
+}: ComponentProps<"input"> & { inputSize?: "md" | "lg" | "xl"; endSpace?: boolean }) {
+  // endSpace leaves room for a button inside the right end of the field (Show / Hide).
+  return (
+    <input {...props} className={cx(CONTROL, CONTROL_SIZE[inputSize], endSpace ? "pr-[76px]" : "pr-3.5", className)} />
+  );
 }
 
 export function Select({ className, compact = false, ...props }: ComponentProps<"select"> & { compact?: boolean }) {
