@@ -15,7 +15,7 @@ export function EntryList({ entries }: { entries: Entry[] }) {
         <li key={e.id} className="flex items-center gap-3 py-2.5">
           <Avatar name={e.name} size={34} />
           <span className="min-w-0 flex-1 truncate font-medium">{e.name}</span>
-          <span className="num text-[13px] text-muted">{formatTime(e.at)}</span>
+          <span className="num text-[0.8125rem] text-muted">{formatTime(e.at)}</span>
           <ResultChip result={e.result} />
         </li>
       ))}
@@ -35,8 +35,8 @@ export function VisitList({
       {rows.map((r) => (
         <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
           <div className="min-w-0">
-            <p className="num text-[15px]">{formatDateTime(r.checkedAt)}</p>
-            {r.reason && <p className="text-[13px] text-muted">{r.reason}</p>}
+            <p className="num text-[0.9375rem]">{formatDateTime(r.checkedAt)}</p>
+            {r.reason && <p className="text-[0.8125rem] text-muted">{r.reason}</p>}
           </div>
           <ResultChip result={r.result} />
         </li>

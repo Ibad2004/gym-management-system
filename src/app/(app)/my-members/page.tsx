@@ -42,11 +42,11 @@ export default async function MyMembersPage() {
                     <Avatar name={m.name} />
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate text-lg font-semibold">{m.name}</h2>
-                      <p className="truncate text-[13px] text-muted">{m.planName ?? "No plan"}</p>
+                      <p className="truncate text-[0.8125rem] text-muted">{m.planName ?? "No plan"}</p>
                     </div>
                     <StatusBadge tone={STATUS_TONE[m.status]}>{m.status}</StatusBadge>
                   </div>
-                  <dl className="mt-4 text-[15px]">
+                  <dl className="mt-4 text-[0.9375rem]">
                     <Line label="Visits this month">
                       <span className="num">
                         {m.visitsThisMonth} {m.visitsThisMonth === 1 ? "visit" : "visits"}

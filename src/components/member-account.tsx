@@ -19,7 +19,7 @@ export async function MemberAccount({ userId }: { userId: number }) {
       <h1 className="mb-4 text-2xl font-semibold">Account</h1>
       <div className="space-y-4">
         <Card>
-          <dl className="divide-y divide-line-soft text-[15px]">
+          <dl className="divide-y divide-line-soft text-[0.9375rem]">
             <Line label="Name">{account.name}</Line>
             <Line label="Phone">
               <span className="num">{account.phone}</span>
@@ -27,7 +27,7 @@ export async function MemberAccount({ userId }: { userId: number }) {
             <Line label="Trainer">{account.trainer ?? "None"}</Line>
             <Line label="Plan">{account.plan ?? "None"}</Line>
           </dl>
-          <p className="mt-2 text-[13px] text-muted">To change your name or phone, ask the front desk.</p>
+          <p className="mt-2 text-[0.8125rem] text-muted">To change your name or phone, ask the front desk.</p>
         </Card>
         <Card>
           <h2 className="mb-4 text-lg font-semibold">Change password</h2>

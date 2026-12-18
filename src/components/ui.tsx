@@ -19,8 +19,8 @@ const BUTTON: Record<ButtonVariant, string> = {
 /** Button look, also used for links that act as buttons. */
 export function buttonClass(variant: ButtonVariant = "default", size: "sm" | "md" | "lg" = "md") {
   return cx(
-    "inline-flex items-center justify-center rounded-[10px] border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-    { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-5 text-base" }[size],
+    "inline-flex items-center justify-center rounded-[0.625rem] border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-[0.9375rem]", lg: "h-[3.25rem] px-5 text-base" }[size],
     BUTTON[variant],
   );
 }
@@ -56,7 +56,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className={cx("mb-1.5 block font-medium text-muted", size === "lg" ? "text-sm" : "text-[13px]")}>
+      <span className={cx("mb-1.5 block font-medium text-muted", size === "lg" ? "text-sm" : "text-[0.8125rem]")}>
         {label}
       </span>
       {children}
@@ -66,8 +66,8 @@ export function Field({
 }
 
 const CONTROL =
-  "w-full rounded-[10px] border border-field bg-white pl-3.5 text-ink placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink";
-const CONTROL_SIZE = { md: "h-11 text-[15px]", lg: "h-[52px] text-base", xl: "h-12 text-[15px]" };
+  "w-full rounded-[0.625rem] border border-field bg-white pl-3.5 text-ink placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink";
+const CONTROL_SIZE = { md: "h-11 text-[0.9375rem]", lg: "h-[3.25rem] text-base", xl: "h-12 text-[0.9375rem]" };
 
 export function Input({
   className,
@@ -77,16 +77,16 @@ export function Input({
 }: ComponentProps<"input"> & { inputSize?: "md" | "lg" | "xl"; endSpace?: boolean }) {
   // endSpace leaves room for a button inside the right end of the field (Show / Hide).
   return (
-    <input {...props} className={cx(CONTROL, CONTROL_SIZE[inputSize], endSpace ? "pr-[76px]" : "pr-3.5", className)} />
+    <input {...props} className={cx(CONTROL, CONTROL_SIZE[inputSize], endSpace ? "pr-[4.75rem]" : "pr-3.5", className)} />
   );
 }
 
 export function Select({ className, compact = false, ...props }: ComponentProps<"select"> & { compact?: boolean }) {
-  return <select {...props} className={cx(CONTROL, "pr-8", compact ? "h-9 text-sm" : "h-11 text-[15px]", className)} />;
+  return <select {...props} className={cx(CONTROL, "pr-8", compact ? "h-9 text-sm" : "h-11 text-[0.9375rem]", className)} />;
 }
 
 export function Card({ className, flush = false, ...props }: ComponentProps<"div"> & { flush?: boolean }) {
-  return <div {...props} className={cx("rounded-[14px] border border-line bg-white", !flush && "p-5", className)} />;
+  return <div {...props} className={cx("rounded-[0.875rem] border border-line bg-white", !flush && "p-5", className)} />;
 }
 
 export type Tone = "ok" | "bad" | "warn" | "neutral";
@@ -101,7 +101,7 @@ const CHIP: Record<Tone, string> = {
 /** Status is always a word plus a colour. */
 export function StatusBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-medium", CHIP[tone])}>
+    <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.8125rem] font-medium", CHIP[tone])}>
       {children}
     </span>
   );
@@ -111,7 +111,7 @@ export function Alert({ tone, children }: { tone: "bad" | "ok"; children: ReactN
   return (
     <p
       role={tone === "bad" ? "alert" : "status"}
-      className={cx("mt-3 rounded-[10px] px-3.5 py-2.5 text-sm", CHIP[tone])}
+      className={cx("mt-3 rounded-[0.625rem] px-3.5 py-2.5 text-sm", CHIP[tone])}
     >
       {children}
     </p>
@@ -137,14 +137,14 @@ export function formatToday(d = new Date()): string {
  */
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <header className="mx-auto flex min-h-[84px] w-full max-w-[1600px] items-center justify-between gap-4 px-5 py-4 max-md:min-h-0 max-md:pt-3 max-md:pb-1 md:px-9">
+    <header className="mx-auto flex min-h-[5.25rem] w-full max-w-[100rem] items-center justify-between gap-4 px-5 py-4 max-md:min-h-0 max-md:pt-3 max-md:pb-1 md:px-9">
       <div className="min-w-0">
-        <h1 className="text-[30px] leading-tight font-semibold max-md:fixed max-md:top-0 max-md:left-4 max-md:z-40 max-md:max-w-[calc(100vw-140px)] max-md:truncate max-md:text-[17px] max-md:leading-[52px] max-md:text-white">
+        <h1 className="text-[1.875rem] leading-tight font-semibold max-md:fixed max-md:top-0 max-md:left-4 max-md:z-40 max-md:max-w-[calc(100vw-8.75rem)] max-md:truncate max-md:text-[1.0625rem] max-md:leading-[3.25rem] max-md:text-white">
           {title}
         </h1>
-        {subtitle && <p className="mt-[3px] text-sm text-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-[0.1875rem] text-sm text-muted">{subtitle}</p>}
       </div>
-      <span className="hidden shrink-0 rounded-full bg-neutral-bg px-3.5 py-[7px] text-[13.5px] text-muted md:inline-block">
+      <span className="hidden shrink-0 rounded-full bg-neutral-bg px-3.5 py-[0.4375rem] text-[0.84375rem] text-muted md:inline-block">
         {formatToday()}
       </span>
     </header>
@@ -171,12 +171,12 @@ export function StackCard({
   children?: ReactNode;
 }) {
   return (
-    <li className="rounded-[12px] border border-line bg-white p-3.5">
+    <li className="rounded-[0.75rem] border border-line bg-white p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 text-base font-medium break-words">{title}</div>
         {chip && <div className="shrink-0">{chip}</div>}
       </div>
-      {detail && <div className="mt-0.5 text-[13px] break-words text-muted">{detail}</div>}
+      {detail && <div className="mt-0.5 text-[0.8125rem] break-words text-muted">{detail}</div>}
       {(left || right) && (
         <div className="mt-2.5 flex items-center justify-between gap-3 text-sm">
           <div className="min-w-0">{left}</div>
@@ -194,7 +194,7 @@ export function StackList({ children, className }: { children: ReactNode; classN
 }
 
 export function PageBody({ className, ...props }: ComponentProps<"div">) {
-  return <div {...props} className={cx("mx-auto w-full max-w-[1600px] px-5 pt-1 pb-9 md:px-9", className)} />;
+  return <div {...props} className={cx("mx-auto w-full max-w-[100rem] px-5 pt-1 pb-9 md:px-9", className)} />;
 }
 
 export function Logo({ light = false, size = 26 }: { light?: boolean; size?: 22 | 26 }) {
@@ -202,7 +202,7 @@ export function Logo({ light = false, size = 26 }: { light?: boolean; size?: 22 
     <span
       className={cx(
         "inline-flex items-baseline font-display font-semibold tracking-tight",
-        size === 22 ? "text-[22px]" : "text-[26px]",
+        size === 22 ? "text-[1.375rem]" : "text-[1.625rem]",
         light ? "text-white" : "text-ink",
       )}
     >
@@ -226,7 +226,7 @@ export function Avatar({ name, size = 38, className }: { name: string; size?: 34
     <span
       className={cx(
         "grid shrink-0 place-items-center rounded-full bg-ink font-medium text-white",
-        { 34: "h-[34px] w-[34px] text-xs", 38: "h-[38px] w-[38px] text-[13px]", 60: "h-[60px] w-[60px] text-base", 64: "h-16 w-16 text-lg" }[size],
+        { 34: "h-[2.125rem] w-[2.125rem] text-xs", 38: "h-[2.375rem] w-[2.375rem] text-[0.8125rem]", 60: "h-[3.75rem] w-[3.75rem] text-base", 64: "h-16 w-16 text-lg" }[size],
         className,
       )}
       aria-hidden
@@ -240,13 +240,13 @@ export function PersonCell({ name, detail, suffix }: { name: string; detail?: st
   return (
     <div className="flex items-center gap-3">
       <Avatar name={name} />
-      <div className="min-w-0 max-w-[180px]">
+      <div className="min-w-0 max-w-[11.25rem]">
         <p className="truncate font-medium" title={name}>
           {name}
           {suffix}
         </p>
         {detail && (
-          <p className="truncate text-[13px] text-muted" title={detail}>
+          <p className="truncate text-[0.8125rem] text-muted" title={detail}>
             {detail}
           </p>
         )}
@@ -257,8 +257,8 @@ export function PersonCell({ name, detail, suffix }: { name: string; detail?: st
 
 /** Table classes shared by Staff and Role changes. */
 export const table = {
-  table: "w-full text-left text-[14.5px]",
-  th: "border-b border-line px-3.5 py-3 text-[13px] font-medium text-muted",
+  table: "w-full text-left text-[0.90625rem]",
+  th: "border-b border-line px-3.5 py-3 text-[0.8125rem] font-medium text-muted",
   tr: "hover:bg-row-hover",
   td: "border-b border-line-soft p-3.5 align-middle",
 };
@@ -287,5 +287,5 @@ export function pillClass(selected: boolean, height: "36" | "40" = "40") {
 
 /** Label used above a group of pills. */
 export function GroupLabel({ children }: { children: ReactNode }) {
-  return <span className="mb-1.5 block text-[13px] font-medium text-muted">{children}</span>;
+  return <span className="mb-1.5 block text-[0.8125rem] font-medium text-muted">{children}</span>;
 }

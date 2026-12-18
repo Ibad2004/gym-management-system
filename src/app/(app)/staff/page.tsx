@@ -51,7 +51,7 @@ export default async function StaffPage() {
             })}
           </StackList>
           <div className="hidden overflow-x-auto md:block">
-            <table className={table.table + " min-w-[560px]"}>
+            <table className={table.table + " min-w-[35rem]"}>
               <thead>
                 <tr>
                   <th className={table.th}>Name</th>

@@ -95,14 +95,14 @@ export function ProfileActions({
   return (
     <>
       {issued && (
-        <div className="mb-4 flex flex-col gap-3 rounded-[14px] bg-ink p-5 md:flex-row md:items-center md:justify-between" role="status">
+        <div className="mb-4 flex flex-col gap-3 rounded-[0.875rem] bg-ink p-5 md:flex-row md:items-center md:justify-between" role="status">
           <div className="min-w-0">
-            <p className="text-[13px] text-side-text">New one-time password for {issued.name}</p>
-            <p className="num mt-1 text-[34px] leading-tight font-semibold tracking-[1px] break-all text-volt select-all">
+            <p className="text-[0.8125rem] text-side-text">New one-time password for {issued.name}</p>
+            <p className="num mt-1 text-[2.125rem] leading-tight font-semibold tracking-[0.0625rem] break-all text-volt select-all">
               {issued.oneTimePassword}
             </p>
           </div>
-          <p className="text-sm leading-relaxed text-side-text md:max-w-[420px]">
+          <p className="text-sm leading-relaxed text-side-text md:max-w-[26.25rem]">
             Shown once. The old password stops working, the member is logged out everywhere, and they must set their own
             password at the next login.
           </p>
@@ -149,7 +149,7 @@ export function TrainerPicker({
       <div className="flex flex-wrap items-center gap-2">
         <span>{current?.name ?? <span className="text-muted">None</span>}</span>
         {!open && (
-          <button type="button" onClick={() => setOpen(true)} className={pillClass(false, "36") + " h-8 px-3 text-[13px]"}>
+          <button type="button" onClick={() => setOpen(true)} className={pillClass(false, "36") + " h-8 px-3 text-[0.8125rem]"}>
             Change trainer
           </button>
         )}
@@ -178,7 +178,7 @@ export function TrainerPicker({
         </form>
       )}
       {state?.error && (
-        <p className="mt-1 text-[13px] text-bad-fg" role="alert">
+        <p className="mt-1 text-[0.8125rem] text-bad-fg" role="alert">
           {state.error}
         </p>
       )}

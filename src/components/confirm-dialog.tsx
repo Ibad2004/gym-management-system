@@ -117,12 +117,12 @@ function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-[min(440px,calc(100%-32px))] rounded-[16px] bg-white p-7 text-left shadow-[0_24px_60px_rgba(14,17,22,.28)]"
+        className="w-[min(27.5rem,calc(100%-2rem))] rounded-[1rem] bg-white p-7 text-left shadow-[0_24px_60px_rgba(14,17,22,.28)]"
       >
-        <h2 id={titleId} className="text-[20px] font-semibold break-words">
+        <h2 id={titleId} className="text-[1.25rem] font-semibold break-words">
           {title}
         </h2>
-        <p className="mt-2 text-[15px] leading-[1.65] break-words text-muted">{text}</p>
+        <p className="mt-2 text-[0.9375rem] leading-[1.65] break-words text-muted">{text}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-2.5">
           <Button ref={cancel} type="button" variant="ghost" onClick={onClose}>
             Cancel

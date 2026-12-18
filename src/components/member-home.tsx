@@ -45,7 +45,7 @@ async function Details({ home, today }: { home: NonNullable<Awaited<ReturnType<t
     <div className="space-y-4">
       <p className="num text-sm text-muted">{member.memberCode}</p>
 
-      <div className="rounded-[14px] bg-ink p-5 text-side-text">
+      <div className="rounded-[0.875rem] bg-ink p-5 text-side-text">
         <div className="flex items-center justify-between gap-3">
           <StatusBadge tone={STATUS_TONE[status]}>{status}</StatusBadge>
           <span className="text-sm">{latest?.plan.name ?? "No plan"}</span>
@@ -57,7 +57,7 @@ async function Details({ home, today }: { home: NonNullable<Awaited<ReturnType<t
             <p className="mt-2 text-sm">
               {left > 0 ? `${days(left)} left` : `Expired ${days(daysBetween(fromDbDate(latest.endDate), today))} ago`}
             </p>
-            <p className="mt-1 text-[13px] text-tab-muted">
+            <p className="mt-1 text-[0.8125rem] text-tab-muted">
               {start! > today ? "Next period starts" : "Started"} {formatDay(start!)}
             </p>
           </>
@@ -67,7 +67,7 @@ async function Details({ home, today }: { home: NonNullable<Awaited<ReturnType<t
       <Card className="text-center">
         <p className="text-sm text-muted">Show this at the door</p>
         {status !== "Active" && (
-          <p className="mt-2 rounded-[10px] bg-bad-bg px-3 py-2 text-sm text-bad-fg">
+          <p className="mt-2 rounded-[0.625rem] bg-bad-bg px-3 py-2 text-sm text-bad-fg">
             {status === "Inactive"
               ? "Your membership is deactivated. Ask the front desk."
               : "Your membership has expired. Renew at the front desk to enter."}
@@ -87,7 +87,7 @@ async function Details({ home, today }: { home: NonNullable<Awaited<ReturnType<t
         <Card className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">Dues</h2>
-            <p className="text-[13px] text-muted">Pay at the front desk</p>
+            <p className="text-[0.8125rem] text-muted">Pay at the front desk</p>
           </div>
           <StatusBadge tone="warn">{formatPkr(dues)}</StatusBadge>
         </Card>

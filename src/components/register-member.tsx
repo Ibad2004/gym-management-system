@@ -146,16 +146,16 @@ function RegisteredView({ r, onAnother }: { r: Registered; onAnother: () => void
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
       <Card>
         <StatusBadge tone="ok">Member registered</StatusBadge>
-        <h2 className="mt-3 text-[30px] leading-tight font-semibold">{r.name}</h2>
+        <h2 className="mt-3 text-[1.875rem] leading-tight font-semibold">{r.name}</h2>
         <p className="mt-1 text-sm text-muted">
           {r.memberCode} · {r.planName} · ends {formatDay(r.endDate)}
         </p>
         <div className="mt-5">
-          <div className="flex items-center justify-between border-t border-line-soft py-2.5 text-[15px]">
+          <div className="flex items-center justify-between border-t border-line-soft py-2.5 text-[0.9375rem]">
             <span>{r.receiptNo ? `Receipt ${r.receiptNo}` : "No payment recorded"}</span>
             <span className="num font-medium">{formatPkr(r.amountPaid)}</span>
           </div>
-          <div className="flex items-center justify-between border-t border-line-soft py-2.5 text-[15px]">
+          <div className="flex items-center justify-between border-t border-line-soft py-2.5 text-[0.9375rem]">
             <span>Dues</span>
             {r.dues > 0 ? <StatusBadge tone="warn">{formatPkr(r.dues)}</StatusBadge> : <StatusBadge tone="neutral">None</StatusBadge>}
           </div>
@@ -166,15 +166,15 @@ function RegisteredView({ r, onAnother }: { r: Registered; onAnother: () => void
           </Button>
           <Link
             href={`/members/${r.memberId}`}
-            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-ghost bg-white px-5 text-[15px] font-medium hover:bg-btn-hover"
+            className="inline-flex h-11 items-center justify-center rounded-[0.625rem] border border-ghost bg-white px-5 text-[0.9375rem] font-medium hover:bg-btn-hover"
           >
             Open profile
           </Link>
         </div>
       </Card>
-      <div className="rounded-[14px] bg-ink p-5" role="status">
-        <p className="text-[13px] text-side-text">One-time password for {r.name}</p>
-        <p className="num mt-2 text-[34px] leading-tight font-semibold tracking-[1px] break-all text-volt select-all">
+      <div className="rounded-[0.875rem] bg-ink p-5" role="status">
+        <p className="text-[0.8125rem] text-side-text">One-time password for {r.name}</p>
+        <p className="num mt-2 text-[2.125rem] leading-tight font-semibold tracking-[0.0625rem] break-all text-volt select-all">
           {r.oneTimePassword}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-side-text">

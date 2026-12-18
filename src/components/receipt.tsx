@@ -9,7 +9,7 @@ const METHOD_WORD = { CASH: "cash", BANK_TRANSFER: "bank transfer" } as const;
 
 export function Row({ label, children, className }: { label: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={cx("flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-[15px]", className)}>
+    <div className={cx("flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-[0.9375rem]", className)}>
       <span className="min-w-0">{label}</span>
       <span className="shrink-0 text-right whitespace-nowrap">{children}</span>
     </div>
@@ -31,7 +31,7 @@ export function MemberLine({ name, detail }: { name: string; detail: string }) {
       <Avatar name={name} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{name}</p>
-        <p className="truncate text-[13px] text-muted">{detail}</p>
+        <p className="truncate text-[0.8125rem] text-muted">{detail}</p>
       </div>
     </div>
   );

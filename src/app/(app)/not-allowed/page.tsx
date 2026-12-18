@@ -8,7 +8,7 @@ export default async function NotAllowedPage() {
   const { user } = await requireUser("dashboard");
   const back = (
     <Card className="max-w-md">
-      <Link href="/" className="inline-flex h-11 items-center text-[15px] underline underline-offset-4">
+      <Link href="/" className="inline-flex h-11 items-center text-[0.9375rem] underline underline-offset-4">
         Back to the dashboard
       </Link>
     </Card>

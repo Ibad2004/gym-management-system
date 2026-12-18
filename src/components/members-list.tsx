@@ -40,7 +40,7 @@ function DuesCell({ dues }: { dues: number }) {
   return dues > 0 ? (
     <StatusBadge tone="warn">{formatPkr(dues)}</StatusBadge>
   ) : (
-    <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[13px] font-medium text-muted">None</span>
+    <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[0.8125rem] font-medium text-muted">None</span>
   );
 }
 
@@ -75,7 +75,7 @@ export async function MembersList({ params }: { params: MembersListParams }) {
       <PageBody>
         <Card flush className="max-md:border-0 max-md:bg-transparent">
           <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4 max-md:border-0 max-md:px-0 max-md:pt-1">
-            <form action="/members" method="get" role="search" className="w-full sm:w-[340px]">
+            <form action="/members" method="get" role="search" className="w-full sm:w-[21.25rem]">
               {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
               {filter === "ending" && days !== 14 && <input type="hidden" name="days" value={days} />}
               <input
@@ -83,7 +83,7 @@ export async function MembersList({ params }: { params: MembersListParams }) {
                 defaultValue={q}
                 placeholder="Search name, phone or member ID"
                 aria-label="Search members"
-                className="h-11 w-full rounded-[10px] border border-field bg-white px-3.5 text-[15px] max-md:h-12 placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink"
+                className="h-11 w-full rounded-[0.625rem] border border-field bg-white px-3.5 text-[0.9375rem] max-md:h-12 placeholder:text-muted/60 focus:outline-2 focus:outline-offset-1 focus:outline-ink"
               />
             </form>
             <nav aria-label="Filter members" className="flex flex-wrap gap-2">
@@ -101,7 +101,7 @@ export async function MembersList({ params }: { params: MembersListParams }) {
             <div className="flex-1" />
             <Link
               href="/members/new"
-              className="inline-flex h-11 items-center justify-center rounded-[10px] border border-volt bg-volt px-5 text-[15px] font-medium text-ink hover:border-volt-hover hover:bg-volt-hover max-md:w-full"
+              className="inline-flex h-11 items-center justify-center rounded-[0.625rem] border border-volt bg-volt px-5 text-[0.9375rem] font-medium text-ink hover:border-volt-hover hover:bg-volt-hover max-md:w-full"
             >
               Register member
             </Link>
@@ -144,7 +144,7 @@ export async function MembersList({ params }: { params: MembersListParams }) {
               ))}
             </StackList>
             <div className="hidden overflow-x-auto px-5 md:block">
-              <table className={cx(table.table, "min-w-[860px] table-fixed")}>
+              <table className={cx(table.table, "min-w-[53.75rem] table-fixed")}>
                 <colgroup>
                   <col className="w-[28%]" />
                   <col className="w-[15%]" />
@@ -172,7 +172,7 @@ export async function MembersList({ params }: { params: MembersListParams }) {
                             <Link href={rowHref(row.id)} className="block truncate font-medium hover:underline">
                               {row.name}
                             </Link>
-                            <p className="text-[13px] text-muted">{row.code}</p>
+                            <p className="text-[0.8125rem] text-muted">{row.code}</p>
                           </div>
                         </div>
                       </td>
@@ -195,7 +195,7 @@ export async function MembersList({ params }: { params: MembersListParams }) {
             </>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[13.5px] text-muted max-md:px-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[0.84375rem] text-muted max-md:px-0">
             <span>
               Showing {list.rows.length} of {list.total} {list.total === 1 ? "member" : "members"}
             </span>

@@ -116,9 +116,9 @@ function PlanCardView({ plan, onDone }: { plan: PlanCard; onDone: Notify }) {
         <h2 className="truncate text-xl font-semibold">{plan.name}</h2>
         <StatusBadge tone={plan.isActive ? "ok" : "neutral"}>{plan.isActive ? "Active" : "Inactive"}</StatusBadge>
       </div>
-      <p className="num mt-[18px] mb-0.5 text-[34px] leading-tight font-semibold">{formatPkr(plan.pricePkr)}</p>
+      <p className="num mt-[1.125rem] mb-0.5 text-[2.125rem] leading-tight font-semibold">{formatPkr(plan.pricePkr)}</p>
       <p className="text-sm text-muted">{plan.durationDays} days</p>
-      <p className="my-[18px] border-y border-line-soft py-3 text-sm text-muted">
+      <p className="my-[1.125rem] border-y border-line-soft py-3 text-sm text-muted">
         {plan.memberCount} {plan.memberCount === 1 ? "member" : "members"} on this plan
       </p>
       {editing ? (

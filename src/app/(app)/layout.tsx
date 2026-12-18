@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="md:flex">
       <Sidebar items={menuFor(user.role)} user={{ name: user.name, role: user.role }} />
       <PhoneBars tabs={phoneTabsFor(user.role)} role={user.role} />
-      <main className="min-w-0 flex-1 max-md:pt-[52px] max-md:pb-[76px] md:ml-[248px] md:h-screen md:overflow-y-auto">
+      <main className="min-w-0 flex-1 max-md:pt-[3.25rem] max-md:pb-[4.75rem] md:ml-[15.5rem] md:h-screen md:overflow-y-auto">
         {children}
       </main>
     </div>

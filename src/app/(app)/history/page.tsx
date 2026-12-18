@@ -45,12 +45,12 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
               <li key={p.id} className="flex items-start justify-between gap-3 py-2.5">
                 <div className="min-w-0">
                   <p className={cx("num font-medium", p.amountPkr < 0 && "text-bad-fg")}>{formatPkr(p.amountPkr)}</p>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[0.8125rem] text-muted">
                     {formatDay(todayInKarachi(p.paidAt))} · {METHOD_LABEL[p.method]}
                     {p.amountPkr < 0 && " · Reversal"}
                   </p>
                 </div>
-                <span className="num shrink-0 text-[13px] text-muted">{p.receiptNo}</span>
+                <span className="num shrink-0 text-[0.8125rem] text-muted">{p.receiptNo}</span>
               </li>
             ))}
           </ul>

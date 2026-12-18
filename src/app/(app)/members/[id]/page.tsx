@@ -34,8 +34,8 @@ const METHOD = { CASH: "Cash", BANK_TRANSFER: "Bank transfer" } as const;
 function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[13px] font-medium text-muted">{label}</p>
-      <div className="mt-1 text-[15px] break-words">{children}</div>
+      <p className="text-[0.8125rem] font-medium text-muted">{label}</p>
+      <div className="mt-1 text-[0.9375rem] break-words">{children}</div>
     </div>
   );
 }
@@ -124,7 +124,7 @@ export default async function MemberProfilePage({
               <div className="flex items-center gap-4">
                 <Avatar name={member.user.name} size={64} />
                 <div className="min-w-0">
-                  <h2 className="truncate text-[26px] leading-tight font-semibold">{member.user.name}</h2>
+                  <h2 className="truncate text-[1.625rem] leading-tight font-semibold">{member.user.name}</h2>
                   <div className="mt-1 flex items-center gap-2">
                     <StatusBadge tone={STATUS_TONE[status]}>{status}</StatusBadge>
                     <span className="text-sm text-muted">{member.memberCode}</span>
@@ -146,11 +146,11 @@ export default async function MemberProfilePage({
             </Card>
 
             <Card>
-              <p className="text-[13px] font-medium text-muted">Current membership</p>
+              <p className="text-[0.8125rem] font-medium text-muted">Current membership</p>
               {latest ? (
                 <>
                   <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-[26px] leading-tight font-semibold">{latest.plan.name}</h3>
+                    <h3 className="text-[1.625rem] leading-tight font-semibold">{latest.plan.name}</h3>
                     <span className="text-sm text-muted">
                       {formatDay(latest.startDate)} to {formatDay(latest.endDate)}
                     </span>
@@ -166,7 +166,7 @@ export default async function MemberProfilePage({
                     <div className="h-full rounded-full bg-ink" style={{ width: `${progress * 100}%` }} />
                   </div>
                   <p className="mt-2 text-sm text-muted">{timeLine}</p>
-                  <div className="mt-4 text-[15px]">
+                  <div className="mt-4 text-[0.9375rem]">
                     <div className="flex items-center justify-between border-t border-line-soft py-2.5">
                       <span>Price saved with this membership</span>
                       <span className="num font-medium whitespace-nowrap">{formatPkr(latest.priceAtPurchase)}</span>
@@ -217,7 +217,7 @@ export default async function MemberProfilePage({
                   ))}
                 </StackList>
                 <div className="hidden overflow-x-auto md:block">
-                  <table className={cx(table.table, "min-w-[520px] table-fixed")}>
+                  <table className={cx(table.table, "min-w-[32.5rem] table-fixed")}>
                     <colgroup>
                       <col className="w-[20%]" />
                       <col className="w-[20%]" />

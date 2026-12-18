@@ -37,8 +37,8 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
   const current = activeHref(pathname, items);
 
   return (
-    <aside className="hidden w-full flex-col bg-ink px-3.5 py-[22px] md:fixed md:inset-y-0 md:flex md:w-[248px]">
-      <div className="mb-[22px] ml-3">
+    <aside className="hidden w-full flex-col bg-ink px-3.5 py-[1.375rem] md:fixed md:inset-y-0 md:flex md:w-[15.5rem]">
+      <div className="mb-[1.375rem] ml-3">
         <Logo light size={22} />
       </div>
       <nav aria-label="Main" className="flex-1 overflow-y-auto">
@@ -56,7 +56,7 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={
-                          "flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors " +
+                          "flex h-11 items-center gap-3 rounded-[0.625rem] px-3 text-[0.9375rem] transition-colors " +
                           (active ? "bg-ink-soft text-white" : "text-side-text hover:bg-ink-hover hover:text-white")
                         }
                       >
@@ -82,15 +82,15 @@ export function Sidebar({ items, user }: { items: MenuItem[]; user: { name: stri
         ))}
       </nav>
       <div className="mt-4 flex items-center gap-3 border-t border-ink-soft px-2 pt-3.5">
-        <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-ink-soft text-[13px] font-medium text-white">
+        <span className="grid h-[2.375rem] w-[2.375rem] shrink-0 place-items-center rounded-full bg-ink-soft text-[0.8125rem] font-medium text-white">
           {initials(user.name)}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm text-white">{user.name}</p>
-          <p className="text-[12.5px] text-side-muted">{user.role}</p>
+          <p className="text-[0.78125rem] text-side-muted">{user.role}</p>
         </div>
         <form action={logoutAction}>
-          <button className="text-[13px] text-side-text underline underline-offset-4 hover:text-white">
+          <button className="text-[0.8125rem] text-side-text underline underline-offset-4 hover:text-white">
             Log out
           </button>
         </form>
@@ -132,11 +132,11 @@ export function BottomBar({ tabs, className }: { tabs: PhoneTab[]; className?: s
                 href={t.href}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "flex h-[52px] flex-col items-center justify-center gap-0.5 text-xs " +
+                  "flex h-[3.25rem] flex-col items-center justify-center gap-0.5 text-xs " +
                   (active ? "text-volt" : "text-tab-muted hover:text-white")
                 }
               >
-                <Icon name={t.icon} className="h-[22px] w-[22px]" />
+                <Icon name={t.icon} className="h-[1.375rem] w-[1.375rem]" />
                 {t.label}
               </Link>
             </li>
@@ -151,7 +151,7 @@ export function BottomBar({ tabs, className }: { tabs: PhoneTab[]; className?: s
 export function PhoneBars({ tabs, role }: { tabs: PhoneTab[]; role: string }) {
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-30 flex h-[52px] items-center justify-end bg-ink px-4 md:hidden">
+      <div className="fixed inset-x-0 top-0 z-30 flex h-[3.25rem] items-center justify-end bg-ink px-4 md:hidden">
         <span className="rounded-full bg-ink-soft px-2.5 py-1 text-xs text-side-text">{role}</span>
       </div>
       <BottomBar tabs={tabs} className="md:hidden" />

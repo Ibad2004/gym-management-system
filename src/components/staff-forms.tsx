@@ -30,7 +30,7 @@ function Submit({
 function RolePills() {
   return (
     <fieldset>
-      <legend className="mb-1.5 block text-[13px] font-medium text-muted">Role</legend>
+      <legend className="mb-1.5 block text-[0.8125rem] font-medium text-muted">Role</legend>
       <div className="flex flex-wrap gap-2">
         {ROLES.map((role) => (
           <label key={role} className="cursor-pointer">
@@ -63,9 +63,9 @@ export function CreateStaffPanel() {
   return (
     <div className="space-y-5">
       {created ? (
-        <div className="rounded-[14px] bg-ink p-5" role="status">
-          <p className="text-[13px] text-side-text">Account created for {created.name}</p>
-          <p className="num mt-2 text-[34px] leading-tight font-semibold tracking-[1px] break-all text-volt select-all">
+        <div className="rounded-[0.875rem] bg-ink p-5" role="status">
+          <p className="text-[0.8125rem] text-side-text">Account created for {created.name}</p>
+          <p className="num mt-2 text-[2.125rem] leading-tight font-semibold tracking-[0.0625rem] break-all text-volt select-all">
             {created.oneTimePassword}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-side-text">
@@ -117,7 +117,7 @@ function RoleChange({ userId, role }: { userId: number; role: string }) {
           Change role
         </Button>
         {state?.message && (
-          <p className="text-[13px] text-ok-fg" role="status">
+          <p className="text-[0.8125rem] text-ok-fg" role="status">
             {state.message}
           </p>
         )}
@@ -143,7 +143,7 @@ function RoleChange({ userId, role }: { userId: number; role: string }) {
         </Button>
       </div>
       {state?.error && (
-        <p className="max-w-64 text-right text-[13px] text-bad-fg" role="alert">
+        <p className="max-w-64 text-right text-[0.8125rem] text-bad-fg" role="alert">
           {state.error}
         </p>
       )}
@@ -170,7 +170,7 @@ function ActiveToggle({ userId, isActive, name }: { userId: number; isActive: bo
         </Submit>
       )}
       {state?.error && (
-        <p className="max-w-64 text-right text-[13px] text-bad-fg" role="alert">
+        <p className="max-w-64 text-right text-[0.8125rem] text-bad-fg" role="alert">
           {state.error}
         </p>
       )}

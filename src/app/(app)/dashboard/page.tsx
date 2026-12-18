@@ -28,8 +28,8 @@ function Sparkline({ values }: { values: number[] }) {
 function Kpi({ label, value, line, chip, tone }: { label: string; value: string; line: number[]; chip: string; tone: Tone }) {
   return (
     <Card flush className="px-5 py-[1.125rem]">
-      <p className="text-[13px] font-medium text-muted">{label}</p>
-      <div className="mt-1.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+      <p className="text-[0.8125rem] font-medium text-muted">{label}</p>
+      <div className="mt-1.5 flex flex-col items-start gap-1">
         <p className="num text-[2.125rem] leading-tight font-semibold">{value}</p>
         <Sparkline values={line} />
       </div>
@@ -50,7 +50,7 @@ function CheckInChart({ days }: { days: { day: string; count: number }[] }) {
           return (
             <li key={d.day} className="flex h-full min-w-0 flex-1 items-end" title={tip} aria-label={tip}>
               <span
-                className={cx("w-full rounded-t-[3px]", i === days.length - 1 ? "bg-side-muted" : "bg-ink")}
+                className={cx("w-full rounded-t-[0.1875rem]", i === days.length - 1 ? "bg-side-muted" : "bg-ink")}
                 style={{ height: `${(d.count / most) * 100}%` }}
               />
             </li>
@@ -70,7 +70,7 @@ function CardHead({ title, note }: { title: string; note: string }) {
   return (
     <div className="mb-3">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="text-[13px] text-muted">{note}</p>
+      <p className="text-[0.8125rem] text-muted">{note}</p>
     </div>
   );
 }
@@ -81,7 +81,7 @@ function PersonRow({ name, detail, chip, href, action }: { name: string; detail:
       <Avatar name={name} size={34} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{name}</p>
-        <p className="truncate text-[13px] text-muted">{detail}</p>
+        <p className="truncate text-[0.8125rem] text-muted">{detail}</p>
       </div>
       {/* The chip sits under the button on a narrow phone, so the name keeps its room. */}
       <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">

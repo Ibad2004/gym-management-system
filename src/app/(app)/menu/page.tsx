@@ -6,7 +6,7 @@ import { PageBody, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Menu · Gym" };
 
-const ROW = "flex h-12 w-full items-center justify-between px-4 text-[15px] hover:bg-btn-hover";
+const ROW = "flex h-12 w-full items-center justify-between px-4 text-[0.9375rem] hover:bg-btn-hover";
 
 /** The phone Menu tab: a light page with the places that have no bottom tab. */
 export default async function MenuPage() {
@@ -20,8 +20,8 @@ export default async function MenuPage() {
       <PageBody className="space-y-5">
         {management.length > 0 && (
           <section>
-            <h2 className="mb-1.5 text-[13px] font-medium text-muted">Management</h2>
-            <ul className="divide-y divide-line-soft overflow-hidden rounded-[14px] border border-line bg-white">
+            <h2 className="mb-1.5 text-[0.8125rem] font-medium text-muted">Management</h2>
+            <ul className="divide-y divide-line-soft overflow-hidden rounded-[0.875rem] border border-line bg-white">
               {management.map((i) => (
                 <li key={i.href}>
                   <Link href={i.href} className={ROW}>
@@ -36,8 +36,8 @@ export default async function MenuPage() {
           </section>
         )}
         <section>
-          <h2 className="mb-1.5 text-[13px] font-medium text-muted">Account</h2>
-          <ul className="divide-y divide-line-soft overflow-hidden rounded-[14px] border border-line bg-white">
+          <h2 className="mb-1.5 text-[0.8125rem] font-medium text-muted">Account</h2>
+          <ul className="divide-y divide-line-soft overflow-hidden rounded-[0.875rem] border border-line bg-white">
             <li>
               <Link href="/account" className={ROW}>
                 My account

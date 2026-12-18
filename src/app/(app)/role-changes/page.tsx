@@ -36,7 +36,7 @@ export default async function RoleChangesPage() {
               ))}
             </StackList>
             <div className="hidden overflow-x-auto md:block">
-              <table className={table.table + " min-w-[680px]"}>
+              <table className={table.table + " min-w-[42.5rem]"}>
                 <thead>
                   <tr>
                     <th className={table.th}>When</th>

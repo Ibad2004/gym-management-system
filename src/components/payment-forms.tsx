@@ -168,7 +168,7 @@ export function ReverseForm({
 }) {
   const [state, action] = useActionState(reversePaymentAction, undefined);
   return (
-    <form action={action} className="mb-5 rounded-[14px] border border-bad-fg bg-white p-5">
+    <form action={action} className="mb-5 rounded-[0.875rem] border border-bad-fg bg-white p-5">
       <input type="hidden" name="paymentId" value={paymentId} />
       <h2 className="text-lg font-semibold">
         Reverse receipt <span className="num">{receiptNo}</span>?
@@ -177,7 +177,7 @@ export function ReverseForm({
         A new entry of {formatPkr(-amount)} is added and the dues go back up. The original payment stays on record. Nothing
         is deleted.
       </p>
-      <div className="mt-4 md:max-w-[520px]">
+      <div className="mt-4 md:max-w-[32.5rem]">
         <Field label="Reason">
           <Input name="reason" defaultValue={state?.reason} placeholder="Entered the wrong amount" autoComplete="off" />
         </Field>
