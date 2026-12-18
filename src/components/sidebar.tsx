@@ -7,6 +7,7 @@ import { initials, Logo } from "./ui";
 import type { MenuItem, PhoneTab } from "@/lib/auth/permissions";
 
 const ICONS: Record<string, React.ReactNode> = {
+  scan: <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10" />,
   grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   shield: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />,
   list: <path d="M4 6h16M4 10h12M4 14h16M4 18h9" />,

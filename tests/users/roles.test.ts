@@ -42,27 +42,33 @@ describe("role checks", () => {
   });
 
   it("Extra: the sidebar menu depends on the role", () => {
-    // Increment 3 menus: front desk for Admin and Receptionist, management for Admin only.
+    // Front desk for Admin and Receptionist, management for Admin only.
     expect(menuFor("Admin").map((i) => [i.group, i.href])).toEqual([
+      ["Front desk", "/check-in"],
       ["Front desk", "/members"],
+      ["Management", "/dashboard"],
       ["Management", "/plans"],
       ["Management", "/staff"],
       ["Management", "/role-changes"],
       ["Account", "/account"],
     ]);
     expect(menuFor("Receptionist").map((i) => [i.group, i.label])).toEqual([
+      ["Front desk", "Check-in"],
       ["Front desk", "Members"],
       ["Front desk", "Register member"],
       ["Account", "My account"],
     ]);
-    for (const role of ["Trainer", "Member"] as const) {
-      expect(menuFor(role).map((i) => i.href)).toEqual(["/", "/account"]);
-    }
+    expect(menuFor("Trainer").map((i) => [i.group, i.href])).toEqual([
+      ["Trainer", "/my-members"],
+      ["Account", "/account"],
+    ]);
+    expect(menuFor("Member").map((i) => i.href)).toEqual(["/", "/history", "/account"]);
     for (const role of ["Receptionist", "Trainer", "Member"] as const) {
       const hrefs = menuFor(role).map((i) => i.href);
       expect(hrefs).not.toContain("/staff");
       expect(hrefs).not.toContain("/role-changes");
       expect(hrefs).not.toContain("/plans");
+      expect(hrefs).not.toContain("/dashboard");
     }
   });
 

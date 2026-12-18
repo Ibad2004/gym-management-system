@@ -137,11 +137,12 @@ describe("increment 2 role checks", () => {
     }
   });
 
-  it("FR-MP-1, FR-USR-7, NFR-PRIV-1: a member lands on their home with code, plan, end date and status, and cannot open staff pages; staff land on Members", async () => {
+  it("FR-MP-1, FR-USR-7, NFR-PRIV-1: a member lands on their home with code, plan, end date and status, and cannot open staff pages; staff land on their own start page", async () => {
     const { memberId } = await fixture();
     expect(homeFor("Member")).toBe("/");
-    expect(homeFor("Admin")).toBe("/members");
-    expect(homeFor("Receptionist")).toBe("/members");
+    expect(homeFor("Admin")).toBe("/dashboard");
+    expect(homeFor("Receptionist")).toBe("/check-in");
+    expect(homeFor("Trainer")).toBe("/my-members");
 
     const member = await prisma.member.findUniqueOrThrow({ where: { id: memberId } });
     const home = await getMemberHome(member.userId, "2026-12-20");

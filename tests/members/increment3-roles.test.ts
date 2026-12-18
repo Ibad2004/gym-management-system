@@ -33,14 +33,22 @@ describe("increment 3 role checks and phone bar", () => {
 
   it("NFR-USE-2: the phone bottom bar shows each role its own places", () => {
     const labels = (role: Role) => phoneTabsFor(role).map((t) => t.label);
-    expect(labels("Admin")).toEqual(["Members", "Register", "Menu"]);
-    expect(labels("Receptionist")).toEqual(["Members", "Register", "Menu"]);
+    expect(labels("Admin")).toEqual(["Check-in", "Members", "Menu"]);
+    expect(labels("Receptionist")).toEqual(["Check-in", "Members", "Register", "Menu"]);
     expect(labels("Trainer")).toEqual(["My members", "Account"]);
-    expect(labels("Member")).toEqual(["Home", "Account"]);
+    expect(labels("Member")).toEqual(["Home", "History", "Account"]);
     // Every tab leads to a page the role may open.
-    const area = { "/members": "members", "/members/new": "members", "/menu": "dashboard", "/": "dashboard", "/account": "account" } as const;
+    const area = { "/check-in": "checkin", "/my-members": "myMembers", "/history": "memberApp", "/members": "members", "/members/new": "members", "/menu": "dashboard", "/": "dashboard", "/account": "account" } as const;
     for (const role of ["Admin", "Receptionist", "Trainer", "Member"] as Role[]) {
       for (const tab of phoneTabsFor(role)) expect(canAccess(role, area[tab.href as keyof typeof area]), `${role} ${tab.href}`).toBe(true);
     }
+  });
+});
+
+describe("phone top bar", () => {
+  it("NFR-USE-2: every page heading is drawn in the phone top bar as one line with an ellipsis", () => {
+    const ui = readFileSync(join(process.cwd(), "src", "components", "ui.tsx"), "utf8");
+    const heading = ui.match(/<h1 className="([^"]+)"/)?.[1] ?? "";
+    for (const name of ["max-md:fixed", "max-md:top-0", "max-md:truncate", "max-md:text-white"]) expect(heading).toContain(name);
   });
 });
