@@ -23,6 +23,8 @@ import { PrintButton, ReceiptView } from "@/components/receipt";
 import { ReverseForm } from "@/components/payment-forms";
 import { getReceipt } from "@/lib/payments";
 import { canAccess } from "@/lib/auth/permissions";
+import { attendanceOf } from "@/lib/checkin";
+import { VisitList } from "@/components/attendance";
 import { SavedToast } from "@/components/toast";
 
 export const metadata = { title: "Member · Gym" };
@@ -54,6 +56,7 @@ export default async function MemberProfilePage({
   const [profile, trainers] = await Promise.all([getMemberProfile(id, today), listActiveTrainers()]);
   if (!profile) notFound();
   const { member, latest, status, paid, dues, payments } = profile;
+  const visits = await attendanceOf(member.id);
   const own = (raw?: string) => payments.find((p) => String(p.id) === raw);
   const receipt = own(sp.receipt) ? await getReceipt(Number(sp.receipt)) : null;
   // Only an Admin sees the reverse card; the server action checks the role again.
@@ -265,7 +268,7 @@ export default async function MemberProfilePage({
             </Card>
             <Card>
               <h2 className="mb-2 text-lg font-semibold">Attendance</h2>
-              <p className="text-sm text-muted">No visits yet.</p>
+              <VisitList rows={visits} />
             </Card>
           </div>
         </div>

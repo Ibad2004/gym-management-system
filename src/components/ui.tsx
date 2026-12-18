@@ -221,12 +221,12 @@ export function initials(name: string): string {
     .join("");
 }
 
-export function Avatar({ name, size = 38, className }: { name: string; size?: 38 | 64; className?: string }) {
+export function Avatar({ name, size = 38, className }: { name: string; size?: 34 | 38 | 60 | 64; className?: string }) {
   return (
     <span
       className={cx(
         "grid shrink-0 place-items-center rounded-full bg-ink font-medium text-white",
-        size === 64 ? "h-16 w-16 text-lg" : "h-[38px] w-[38px] text-[13px]",
+        { 34: "h-[34px] w-[34px] text-xs", 38: "h-[38px] w-[38px] text-[13px]", 60: "h-[60px] w-[60px] text-base", 64: "h-16 w-16 text-lg" }[size],
         className,
       )}
       aria-hidden

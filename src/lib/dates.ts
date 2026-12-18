@@ -47,3 +47,15 @@ const DISPLAY = new Intl.DateTimeFormat("en-GB", {
 export function formatDay(value: string | Date): string {
   return DISPLAY.format(typeof value === "string" ? toDbDate(value) : value);
 }
+
+/** The moment a Karachi calendar day begins. Pakistan is UTC+5 all year. */
+export function dayStart(ymd: string): Date {
+  return new Date(`${ymd}T00:00:00+05:00`);
+}
+
+const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: GYM_TIME_ZONE });
+
+/** "17:52" in Karachi */
+export function formatTime(d: Date): string {
+  return TIME.format(d);
+}

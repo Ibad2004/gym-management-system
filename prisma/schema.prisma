@@ -109,6 +109,9 @@ model Member {
   user        User         @relation("MemberUser", fields: [userId], references: [id])
   trainer     User?        @relation("MemberTrainer", fields: [trainerId], references: [id])
   memberships Membership[]
+  attendance  Attendance[]
+  // Random, set by the database; the only thing the QR code holds.
+  qrToken     String       @unique @default(dbgenerated("replace((gen_random_uuid())::text, '-'::text, ''::text)")) @map("qr_token")
 
   @@index([trainerId])
   @@map("members")
@@ -151,4 +154,24 @@ model Payment {
 
   @@index([membershipId])
   @@map("payments")
+}
+
+enum AttendanceResult {
+  Entered
+  Refused
+}
+
+// Rows are only ever added (a database trigger refuses updates and deletes).
+model Attendance {
+  id        Int              @id @default(autoincrement())
+  memberId  Int              @map("member_id")
+  checkedAt DateTime         @default(now()) @map("checked_at")
+  result    AttendanceResult
+  reason    String?
+
+  member Member @relation(fields: [memberId], references: [id])
+
+  @@index([memberId, checkedAt])
+  @@index([checkedAt])
+  @@map("attendance")
 }
