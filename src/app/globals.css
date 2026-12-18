@@ -86,3 +86,81 @@ h3,
     display: none !important;
   }
 }
+
+/* Motion: only the Dashboard's opening and the Check-in result. All of it is off when the
+   person asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .entrance .kpi-chip {
+    --rise: 4px;
+    animation: rise-in 400ms ease-out 750ms both;
+  }
+
+  .entrance .spark {
+    stroke-dasharray: 1;
+    animation: draw 800ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  }
+
+  .entrance .bar {
+    transform-origin: bottom;
+    animation: grow 600ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(150ms + var(--i) * 16ms) both;
+  }
+
+  .bar {
+    transition: filter 150ms;
+  }
+
+  .bar-column:hover .bar {
+    filter: brightness(1.35);
+  }
+
+  /* Hides the server's number until the count starts; shows it anyway after 1s. */
+  .entrance .count-wait {
+    animation: reveal 1ms linear 1s both;
+  }
+
+  .result-in {
+    --rise: 10px;
+    animation: rise-in 200ms ease-out both;
+  }
+
+  .band-flash {
+    animation: flash 500ms ease-out;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes flash {
+  from {
+    filter: brightness(1.12);
+  }
+  to {
+    filter: brightness(1);
+  }
+}

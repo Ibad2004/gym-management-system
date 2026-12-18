@@ -69,6 +69,9 @@ Totals: Covered 51, Not built yet 1, Partly 3 (of 55).
 | --- | --- |
 | `tests/plans/plans.test.ts` | Extra: counts members whose latest membership uses each plan |
 | `tests/ui/dialogs.test.ts` | Extra: no browser confirm or alert boxes are used |
+| `tests/ui/motion.test.ts` | Extra: the count-up starts at 0, rises and ends on the exact real value |
+| `tests/ui/motion.test.ts` | Extra: with reduced motion the real value is shown at once and no frame is asked for |
+| `tests/ui/motion.test.ts` | Extra: the server renders the real value, money with its thousands separators |
 | `tests/users/roles.test.ts` | Extra: the sidebar menu depends on the role |
 | `tests/users/seed.test.ts` | Setup: creates the first Admin from ADMIN_EMAIL and ADMIN_PASSWORD |
 | `tests/users/seed.test.ts` | Setup: does nothing when an Admin already exists |

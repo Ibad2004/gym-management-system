@@ -135,7 +135,7 @@ function ResultCard({ result, onNext }: { result: Extract<CheckInResult, { membe
     <Card flush className="overflow-hidden">
       <div
         className={cx(
-          "flex flex-wrap items-center justify-between gap-3 px-5 py-4",
+          "band-flash flex flex-wrap items-center justify-between gap-3 px-5 py-4",
           accepted ? "bg-ok-bg text-ok-fg" : "bg-bad-bg text-bad-fg",
         )}
       >
@@ -170,6 +170,8 @@ function ResultCard({ result, onNext }: { result: Extract<CheckInResult, { membe
 
 export function CheckInDesk({ recent }: { recent: ReactNode }) {
   const [result, setResult] = useState<CheckInResult | null>(null);
+  // Counts the answers, so each one is a new card that animates in.
+  const [answer, setAnswer] = useState(0);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const [typed, setTyped] = useState("");
@@ -179,7 +181,9 @@ export function CheckInDesk({ recent }: { recent: ReactNode }) {
     setFailed(false);
     startTransition(async () => {
       try {
-        setResult(await checkInAction(input));
+        const next = await checkInAction(input);
+        setResult(next);
+        setAnswer((n) => n + 1);
       } catch (e) {
         // A redirect (the session ended) must still reach the router.
         if (e instanceof Error && "digest" in e && String(e.digest).startsWith("NEXT_REDIRECT")) throw e;
@@ -242,15 +246,19 @@ export function CheckInDesk({ recent }: { recent: ReactNode }) {
             <h2 className="text-[1.375rem] font-semibold">Waiting for a scan</h2>
             <p className="mt-2 text-[0.9375rem] text-muted">The result shows here in under 2 seconds.</p>
           </div>
-        ) : result.kind === "unknown" ? (
-          <Notice bad title="No member found" text="Check the ID and try again." />
-        ) : result.kind === "duplicate" ? (
-          <Notice
-            title="Already checked in"
-            text={`${result.name} entered a few minutes ago. A second scan within 10 minutes is ignored, nothing was saved.`}
-          />
         ) : (
-          <ResultCard result={result} onNext={() => setResult(null)} />
+          <div key={answer} className="result-in">
+            {result.kind === "unknown" ? (
+              <Notice bad title="No member found" text="Check the ID and try again." />
+            ) : result.kind === "duplicate" ? (
+              <Notice
+                title="Already checked in"
+                text={`${result.name} entered a few minutes ago. A second scan within 10 minutes is ignored, nothing was saved.`}
+              />
+            ) : (
+              <ResultCard result={result} onNext={() => setResult(null)} />
+            )}
+          </div>
         )}
       </div>
 
