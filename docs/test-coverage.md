@@ -68,6 +68,7 @@ Totals: Covered 36, Not built yet 15, Partly 4 (of 55).
 | Test file | Test |
 | --- | --- |
 | `tests/plans/plans.test.ts` | Extra: counts members whose latest membership uses each plan |
+| `tests/ui/dialogs.test.ts` | Extra: no browser confirm or alert boxes are used |
 | `tests/users/roles.test.ts` | Extra: the sidebar menu depends on the role |
 | `tests/users/seed.test.ts` | Setup: creates the first Admin from ADMIN_EMAIL and ADMIN_PASSWORD |
 | `tests/users/seed.test.ts` | Setup: does nothing when an Admin already exists |
