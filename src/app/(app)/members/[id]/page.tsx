@@ -115,7 +115,7 @@ export default async function MemberProfilePage({
           />
         )}
 
-        <div className="grid items-start gap-5 xl:grid-cols-[1fr_1.5fr]">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1fr_1.5fr]">
           <div className="space-y-5">
             <Card>
               <div className="flex items-center gap-4">
