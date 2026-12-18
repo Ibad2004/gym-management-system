@@ -10,10 +10,10 @@ import { STATUS_TONE } from "@/lib/members/status";
 import { Alert, Avatar, Button, Card, Field, Input, StatusBadge, buttonClass, cx } from "./ui";
 
 const CORNERS = [
-  "top-6 left-6 border-t-4 border-l-4 rounded-tl-lg",
-  "top-6 right-6 border-t-4 border-r-4 rounded-tr-lg",
-  "bottom-6 left-6 border-b-4 border-l-4 rounded-bl-lg",
-  "bottom-6 right-6 border-b-4 border-r-4 rounded-br-lg",
+  "top-4 left-4 md:top-6 md:left-6 border-t-4 border-l-4 rounded-tl-lg",
+  "top-4 right-4 md:top-6 md:right-6 border-t-4 border-r-4 rounded-tr-lg",
+  "bottom-4 left-4 md:bottom-6 md:left-6 border-b-4 border-l-4 rounded-bl-lg",
+  "right-4 bottom-4 md:right-6 md:bottom-6 border-b-4 border-r-4 rounded-br-lg",
 ];
 
 /** Shows the camera when the browser allows it, and reports every QR code it sees. */
@@ -189,13 +189,14 @@ export function CheckInDesk({ recent }: { recent: ReactNode }) {
     });
   }, []);
 
-  // The same code held in front of the camera is ignored for 3 seconds.
+  // The same code is ignored until it has been out of the camera's view for 3 seconds,
+  // so a code held there is sent once and its result stays on screen.
   const onCode = useCallback(
     (code: string) => {
       const now = Date.now();
-      if (seen.current.code === code && now - seen.current.at < 3000) return;
+      const stillThere = seen.current.code === code && now - seen.current.at < 3000;
       seen.current = { code, at: now };
-      send({ kind: "token", code });
+      if (!stillThere) send({ kind: "token", code });
     },
     [send],
   );
@@ -237,7 +238,7 @@ export function CheckInDesk({ recent }: { recent: ReactNode }) {
 
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-live="polite">
         {!result ? (
-          <div className="flex min-h-[15.625rem] flex-col items-center justify-center rounded-[14px] border border-dashed border-line bg-white p-5 text-center">
+          <div className="flex min-h-[15.625rem] flex-col items-center justify-center rounded-[0.875rem] border border-dashed border-line bg-white p-5 text-center">
             <h2 className="text-[1.375rem] font-semibold">Waiting for a scan</h2>
             <p className="mt-2 text-[0.9375rem] text-muted">The result shows here in under 2 seconds.</p>
           </div>
