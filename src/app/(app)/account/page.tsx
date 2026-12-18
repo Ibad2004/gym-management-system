@@ -2,11 +2,13 @@ import { requireUser } from "@/lib/auth/guard";
 import { Button, Card, PageBody, PageHeader } from "@/components/ui";
 import { logoutAction } from "@/app/actions/auth";
 import { ChangePasswordForm } from "@/components/auth-forms";
+import { MemberAccount } from "@/components/member-account";
 
 export const metadata = { title: "My account · Gym" };
 
 export default async function AccountPage() {
   const { user } = await requireUser("account");
+  if (user.role === "Member") return <MemberAccount userId={user.id} />;
   return (
     <>
       <PageHeader title="My account" subtitle={`${user.name} · ${user.role}`} />

@@ -116,39 +116,45 @@ function Icon({ name, className }: { name: string; className?: string }) {
   );
 }
 
-/** Below 768px: a dark top bar with the role, and a dark bottom bar with the main places. */
-export function PhoneBars({ tabs, role }: { tabs: PhoneTab[]; role: string }) {
+/** The ink bar at the bottom: staff see it below 768px, members on every width. */
+export function BottomBar({ tabs, className }: { tabs: PhoneTab[]; className?: string }) {
   const pathname = usePathname();
   // Pages reached from the Menu page (Plans, Staff, My account …) keep Menu lit.
   const current = activeHref(pathname, tabs) ?? tabs.find((t) => t.href === "/menu")?.href;
+  return (
+    <nav aria-label="Main" className={"fixed inset-x-0 bottom-0 z-30 bg-ink pb-[env(safe-area-inset-bottom)] " + (className ?? "")}>
+      <ul className="mx-auto grid max-w-[30rem]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        {tabs.map((t) => {
+          const active = t.href === current;
+          return (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  "flex h-[52px] flex-col items-center justify-center gap-0.5 text-xs " +
+                  (active ? "text-volt" : "text-tab-muted hover:text-white")
+                }
+              >
+                <Icon name={t.icon} className="h-[22px] w-[22px]" />
+                {t.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** Below 768px: a dark top bar with the role, and the bottom bar with the main places. */
+export function PhoneBars({ tabs, role }: { tabs: PhoneTab[]; role: string }) {
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-30 flex h-[52px] items-center justify-end bg-ink px-4 md:hidden">
         <span className="rounded-full bg-ink-soft px-2.5 py-1 text-xs text-side-text">{role}</span>
       </div>
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid bg-ink pb-[env(safe-area-inset-bottom)] md:hidden"
-        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-      >
-        {tabs.map((t) => {
-          const active = t.href === current;
-          return (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={active ? "page" : undefined}
-              className={
-                "flex h-[52px] flex-col items-center justify-center gap-0.5 text-xs " +
-                (active ? "text-volt" : "text-tab-muted hover:text-white")
-              }
-            >
-              <Icon name={t.icon} className="h-[22px] w-[22px]" />
-              {t.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <BottomBar tabs={tabs} className="md:hidden" />
     </>
   );
 }

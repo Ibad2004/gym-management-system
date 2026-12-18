@@ -54,9 +54,11 @@ export async function setPasswordAction(_prev: FormState, form: FormData): Promi
 
 export async function changePasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
   const session = await requireUser("account");
+  // The member app asks for the new password once; staff type it twice.
+  const once = session.user.role === "Member" && !form.has("confirm");
   const parsed = newPasswordSchema.safeParse({
     password: form.get("password"),
-    confirm: form.get("confirm"),
+    confirm: form.get(once ? "password" : "confirm"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
 

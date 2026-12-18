@@ -86,7 +86,7 @@ export function LoginForm({ notice }: { notice?: string }) {
   );
 }
 
-function NewPasswordFields({ large = true }: { large?: boolean }) {
+function NewPasswordFields({ large = true, again = true }: { large?: boolean; again?: boolean }) {
   const size = large ? "lg" : "md";
   const inputSize = large ? "lg" : "md";
   return (
@@ -101,9 +101,11 @@ function NewPasswordFields({ large = true }: { large?: boolean }) {
           inputSize={inputSize}
         />
       </Field>
-      <Field label="Type it again" size={size}>
-        <PasswordInput name="confirm" autoComplete="new-password" required inputSize={inputSize} />
-      </Field>
+      {again && (
+        <Field label="Type it again" size={size}>
+          <PasswordInput name="confirm" autoComplete="new-password" required inputSize={inputSize} />
+        </Field>
+      )}
     </>
   );
 }
@@ -121,7 +123,8 @@ export function SetPasswordForm() {
   );
 }
 
-export function ChangePasswordForm() {
+/** `again={false}` is the member app: current and new password only. */
+export function ChangePasswordForm({ again = true }: { again?: boolean }) {
   const [state, action] = useActionState(changePasswordAction, undefined);
   return (
     <form action={action}>
@@ -129,7 +132,7 @@ export function ChangePasswordForm() {
         <Field label="Current password">
           <PasswordInput name="current" autoComplete="current-password" required />
         </Field>
-        <NewPasswordFields large={false} />
+        <NewPasswordFields large={false} again={again} />
         <Submit large={false}>Change password</Submit>
       </div>
       <Feedback state={state} />
