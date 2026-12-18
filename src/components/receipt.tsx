@@ -25,7 +25,7 @@ export function DuesChip({ dues }: { dues: number }) {
 }
 
 /** Avatar, name and "ID · plan · ends DATE". */
-export function MemberLine({ name, detail, action }: { name: string; detail: string; action?: ReactNode }) {
+export function MemberLine({ name, detail }: { name: string; detail: string }) {
   return (
     <div className="flex items-center gap-3">
       <Avatar name={name} />
@@ -33,7 +33,6 @@ export function MemberLine({ name, detail, action }: { name: string; detail: str
         <p className="truncate font-medium">{name}</p>
         <p className="truncate text-[13px] text-muted">{detail}</p>
       </div>
-      {action}
     </div>
   );
 }

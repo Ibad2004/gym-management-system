@@ -51,15 +51,7 @@ function RenewForm({
   return (
     <form action={action}>
       <input type="hidden" name="memberId" value={member.id} />
-      <MemberLine
-        name={member.name}
-        detail={member.detail}
-        action={
-          <Link href="/renew" className={buttonClass("ghost", "sm")}>
-            Change member
-          </Link>
-        }
-      />
+      <MemberLine name={member.name} detail={member.detail} />
       <div className="mt-5 space-y-4">
         <div>
           <GroupLabel>Plan</GroupLabel>

@@ -15,10 +15,6 @@ import { Avatar, Card, PageBody, PageHeader, StackCard, StackList, StatusBadge, 
 
 export type MembersListParams = { q?: string; filter?: string; page?: string; days?: string };
 
-/**
- * The Members list. "renew" is the same list opened from Renew and pay:
- * choosing a member opens their renew page instead of the profile.
- */
 const PILLS: { key: MemberFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "active", label: "Active" },
@@ -30,14 +26,14 @@ const PILLS: { key: MemberFilter; label: string }[] = [
 
 type ListLink = { q?: string; filter?: MemberFilter; page?: number; days?: EndingDays };
 
-function hrefFor(base: string, params: ListLink) {
+function hrefFor(params: ListLink) {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
   if (params.filter && params.filter !== "all") sp.set("filter", params.filter);
   if (params.filter === "ending" && params.days && params.days !== 14) sp.set("days", String(params.days));
   if (params.page && params.page > 1) sp.set("page", String(params.page));
   const s = sp.toString();
-  return s ? `${base}?${s}` : base;
+  return s ? `/members?${s}` : "/members";
 }
 
 function DuesCell({ dues }: { dues: number }) {
@@ -63,12 +59,11 @@ function EndsCell({ row, today }: { row: MemberRow; today: string }) {
   );
 }
 
-export async function MembersList({ mode, params }: { mode: "members" | "renew"; params: MembersListParams }) {
+export async function MembersList({ params }: { params: MembersListParams }) {
   const sp = params;
-  const base = mode === "renew" ? "/renew" : "/members";
   const days = parseEndingDays(sp.days);
-  const href = (p: ListLink) => hrefFor(base, { days, ...p });
-  const rowHref = (id: number) => (mode === "renew" ? `/members/${id}/renew` : `/members/${id}`);
+  const href = (p: ListLink) => hrefFor({ days, ...p });
+  const rowHref = (id: number) => `/members/${id}`;
   const q = (sp.q ?? "").trim();
   const filter = parseFilter(sp.filter);
   const today = todayInKarachi();
@@ -76,15 +71,11 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
 
   return (
     <>
-      {mode === "renew" ? (
-        <PageHeader title="Renew and pay" subtitle="Choose the member to renew" />
-      ) : (
-        <PageHeader title="Members" subtitle="Search by name, phone or member ID" />
-      )}
+      <PageHeader title="Members" subtitle="Search by name, phone or member ID" />
       <PageBody>
         <Card flush className="max-md:border-0 max-md:bg-transparent">
           <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-5 py-4 max-md:border-0 max-md:px-0 max-md:pt-1">
-            <form action={base} method="get" role="search" className="w-full sm:w-[340px]">
+            <form action="/members" method="get" role="search" className="w-full sm:w-[340px]">
               {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
               {filter === "ending" && days !== 14 && <input type="hidden" name="days" value={days} />}
               <input
@@ -108,14 +99,12 @@ export async function MembersList({ mode, params }: { mode: "members" | "renew";
               ))}
             </nav>
             <div className="flex-1" />
-            {mode === "members" && (
-              <Link
-                href="/members/new"
-                className="inline-flex h-11 items-center justify-center rounded-[10px] border border-volt bg-volt px-5 text-[15px] font-medium text-ink hover:border-volt-hover hover:bg-volt-hover max-md:w-full"
-              >
-                Register member
-              </Link>
-            )}
+            <Link
+              href="/members/new"
+              className="inline-flex h-11 items-center justify-center rounded-[10px] border border-volt bg-volt px-5 text-[15px] font-medium text-ink hover:border-volt-hover hover:bg-volt-hover max-md:w-full"
+            >
+              Register member
+            </Link>
           </div>
 
           {filter === "ending" && (

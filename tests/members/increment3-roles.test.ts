@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { canAccess, phoneTabsFor } from "@/lib/auth/permissions";
@@ -13,11 +13,12 @@ describe("increment 3 role checks and phone bar", () => {
       ["(app)/members/[id]/edit/page.tsx", "members"],
       ["(app)/members/[id]/pay/page.tsx", "members"],
       ["(app)/members/[id]/renew/page.tsx", "members"],
-      ["(app)/renew/page.tsx", "members"],
       ["(app)/menu/page.tsx", "dashboard"],
     ] as const) {
       expect(read(file), file).toMatch(new RegExp(`await requireUser\\("${area}"\\)`));
     }
+    // Renewing is reached from the member profile only: there is no list page of its own.
+    expect(existsSync(join(app, "(app)/renew/page.tsx"))).toBe(false);
     // Each payment action checks its own area: recording for the front desk, reversing for the Admin.
     const payments = read("actions/payments.ts");
     expect(payments).toMatch(/export async function recordPaymentAction[\s\S]*?await requireUser\("members"\)/);

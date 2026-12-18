@@ -17,7 +17,6 @@ const ICONS: Record<string, React.ReactNode> = {
   userPlus: <path d="M10 11a4 4 0 100-8 4 4 0 000 8zM3 21c0-3.6 3.1-6 7-6 1.4 0 2.7.3 3.8.8M19 14v7M15.5 17.5h7" />,
   tag: <path d="M3 12V4a1 1 0 011-1h8l9 9-9 9zM7.5 7.5h.01" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
-  refresh: <path d="M20 11a8 8 0 00-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.6 4.5L20 16M20 20v-4h-4" />,
 };
 
 function matches(pathname: string, href: string) {

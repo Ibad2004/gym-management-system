@@ -105,8 +105,10 @@ export function ProfileActions({
           </p>
         </div>
       )}
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <BackLink href="/members">Back to members</BackLink>
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div>
+          <BackLink href="/members">Back to members</BackLink>
+        </div>
         <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-start md:justify-end">
           <MemberActiveToggle memberId={memberId} isActive={isActive} name={name} />
           {!hasEmail && <NewOneTimePassword memberId={memberId} name={name} onIssued={setIssued} />}
