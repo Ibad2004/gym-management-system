@@ -179,6 +179,21 @@ export async function getMemberProfile(memberId: number, today: string) {
   };
 }
 
+/** The largest dues first, with how much is unpaid in all and by how many members. */
+export async function unpaidDues(today: string, take = 5) {
+  const [totals] = await prisma.$queryRaw<{ total: number; members: number }[]>`
+    ${derivedRows(today)}
+    SELECT coalesce(SUM(dues), 0)::int AS total, COUNT(*)::int AS members FROM rows WHERE dues > 0`;
+  const largest = await prisma.$queryRaw<{ id: number; name: string; plan_name: string | null; dues: number }[]>`
+    ${derivedRows(today)}
+    SELECT id, name, plan_name, dues::int AS dues FROM rows WHERE dues > 0 ORDER BY dues DESC, id ASC LIMIT ${take}`;
+  return {
+    total: totals!.total,
+    members: totals!.members,
+    largest: largest.map((r) => ({ id: r.id, name: r.name, planName: r.plan_name, dues: r.dues })),
+  };
+}
+
 /** What a signed-in member sees on their home page. */
 export async function getMemberHome(userId: number, today: string) {
   const member = await prisma.member.findUnique({ where: { userId }, select: { id: true } });
