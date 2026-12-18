@@ -12,7 +12,7 @@ const BUTTON: Record<ButtonVariant, string> = {
   // Volt is reserved for the single main action of a screen.
   primary: "bg-volt border-volt text-ink hover:bg-volt-hover hover:border-volt-hover",
   ghost: "bg-white border-ghost text-ink hover:bg-btn-hover",
-  // Only for confirming a reversal.
+  // Only for confirming a reversal or a deactivation.
   danger: "bg-bad-fg border-bad-fg text-white hover:opacity-90",
 };
 

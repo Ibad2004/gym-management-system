@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { changeRoleAction, createStaffAction, setActiveAction, type StaffFormState } from "@/app/actions/staff";
 import { Alert, Button, Card, Field, Input, Select } from "./ui";
+import { ConfirmSubmit, deactivateQuestion } from "./confirm-dialog";
 
 const ROLES = ["Admin", "Receptionist", "Trainer"] as const;
 
@@ -155,16 +156,19 @@ function ActiveToggle({ userId, isActive, name }: { userId: number; isActive: bo
   return (
     <form
       action={action}
-      onSubmit={(e) => {
-        if (isActive && !confirm(`Deactivate ${name}? They are logged out at once.`)) e.preventDefault();
-      }}
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="active" value={isActive ? "false" : "true"} />
-      <Submit variant="ghost" size="sm">
-        {isActive ? "Deactivate" : "Reactivate"}
-      </Submit>
+      {isActive ? (
+        <ConfirmSubmit {...deactivateQuestion(name)} size="sm">
+          Deactivate
+        </ConfirmSubmit>
+      ) : (
+        <Submit variant="ghost" size="sm">
+          Reactivate
+        </Submit>
+      )}
       {state?.error && (
         <p className="max-w-64 text-right text-[13px] text-bad-fg" role="alert">
           {state.error}

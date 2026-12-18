@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { assignTrainerAction, newOneTimePasswordAction, setMemberActiveAction } from "@/app/actions/members";
 import { BackLink, Button, buttonClass, pillClass } from "./ui";
 import { Toast } from "./toast";
+import { ConfirmSubmit, deactivateQuestion } from "./confirm-dialog";
 
 function Submit({ children }: { children: React.ReactNode }) {
   const { pending } = useFormStatus();
@@ -22,11 +23,6 @@ export function MemberActiveToggle({ memberId, isActive, name }: { memberId: num
     <>
       <form
         action={action}
-        onSubmit={(e) => {
-          if (isActive && !confirm(`Deactivate ${name}? Nothing is deleted; they cannot log in until reactivated.`)) {
-            e.preventDefault();
-          }
-        }}
         className="flex items-center gap-3 max-md:flex-col max-md:items-stretch"
       >
         {state?.error && (
@@ -36,7 +32,13 @@ export function MemberActiveToggle({ memberId, isActive, name }: { memberId: num
         )}
         <input type="hidden" name="memberId" value={memberId} />
         <input type="hidden" name="active" value={isActive ? "false" : "true"} />
-        <Submit>{isActive ? "Deactivate" : "Reactivate"}</Submit>
+        {isActive ? (
+          <ConfirmSubmit {...deactivateQuestion(name)} className="max-md:w-full">
+            Deactivate
+          </ConfirmSubmit>
+        ) : (
+          <Submit>Reactivate</Submit>
+        )}
       </form>
       <Toast message={state?.message} at={state?.at} />
     </>
@@ -50,16 +52,17 @@ function NewOneTimePassword({ memberId, name, onIssued }: { memberId: number; na
     return next;
   }, undefined);
   return (
-    <form
-      action={action}
-      onSubmit={(e) => {
-        if (!confirm(`Make a new one-time password for ${name}? Their old password stops working and they are logged out everywhere.`)) {
-          e.preventDefault();
-        }
-      }}
-    >
+    <form action={action}>
       <input type="hidden" name="memberId" value={memberId} />
-      <Submit>New one-time password</Submit>
+      <ConfirmSubmit
+        title="Make a new one-time password?"
+        text={`The old password stops working and ${name} is logged out everywhere. The new password is shown once.`}
+        confirmLabel="Make new password"
+        confirmVariant="primary"
+        className="max-md:w-full"
+      >
+        New one-time password
+      </ConfirmSubmit>
       {state?.error && (
         <span className="mt-1 block text-sm text-bad-fg" role="alert">
           {state.error}
